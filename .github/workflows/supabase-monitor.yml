@@ -19,7 +19,6 @@ jobs:
             --request POST \
             --url "${SUPABASE_URL}/rest/v1/rpc/tia_pauly_heartbeat" \
             --header "apikey: ${SUPABASE_ANON_KEY}" \
-            --header "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
             --header "Content-Type: application/json" \
             --data '{}'
 
