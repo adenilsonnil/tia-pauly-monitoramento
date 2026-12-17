@@ -287,7 +287,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 <!-- FORMULÁRIO PÚBLICO DE PRÉ-CADASTRO -->
 <section id="publicRegistration" class="hidden">
   <div class="public-form-wrap">
-    <div class="public-form-brand"><div class="brand-script">Tia Pauly</div><div class="brand-sub">TRANSPORTE ESCOLAR</div><h1 style="font-size:1.15rem;margin-top:12px">Ficha de pré-cadastro</h1><p style="font-size:.8rem;margin-top:4px">Preencha os dados com atenção. Após o envio, a solicitação chegará diretamente à administração.</p></div>
+    <div class="public-form-brand"><div class="brand-script">Tia Pauly</div><div class="brand-sub">TRANSPORTE ESCOLAR</div><h1 style="font-size:1.15rem;margin-top:12px">Ficha de pré-cadastro</h1><p style="font-size:.8rem;margin-top:4px">Preencha os dados com atenção. A solicitação será enviada para análise da administração.</p></div>
     <form id="publicRegistrationForm">
       <section class="public-form-section"><h2>👧 Dados do aluno</h2><div class="form-grid">
         <div class="field full"><label>Nome completo *</label><input name="nome" required maxlength="120"></div>
@@ -317,21 +317,6 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
       <div class="form-actions"><button class="btn btn-primary" type="submit">Enviar pré-cadastro</button></div>
       <p id="publicSubmitStatus" class="public-form-footer">O envio não confirma a contratação. A administração entrará em contato após analisar a solicitação.</p>
     </form>
-    <section id="publicRegistrationSuccess" class="public-form-section hidden" aria-live="polite">
-      <div style="text-align:center;padding:18px 8px">
-        <div style="font-size:3rem;color:var(--green)">✓</div>
-        <h2 style="border:0;margin:0 0 8px;font-size:1.25rem">Pré-cadastro enviado com sucesso!</h2>
-        <p id="publicSuccessName" style="font-weight:800;color:var(--navy);margin-bottom:8px"></p>
-        <p>Recebemos os dados e encaminhamos sua solicitação para análise da administração do transporte escolar.</p>
-        <p style="margin-top:10px">A administradora poderá entrar em contato para confirmar informações. O envio desta ficha ainda não confirma a contratação.</p>
-        <div class="receipt-note" style="margin:16px auto;max-width:460px;text-align:left">
-          <strong>Protocolo de envio:</strong>
-          <div id="publicSuccessProtocol" style="font-weight:800;color:var(--navy);margin-top:4px"></div>
-          <p style="margin-top:6px">Guarde este número para referência.</p>
-        </div>
-        <button class="btn btn-primary" id="copyPublicConfirmation" type="button">Copiar confirmação</button>
-      </div>
-    </section>
   </div>
 </section>
 
@@ -605,7 +590,7 @@ async function changeAdminPassword(){
 }
 async function changeAdminEmail(){
  const next=$('#accountNewEmail').value.trim().toLowerCase();
- if(!next||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(next))return notify('Informe um endereço de e-mail válido.');
+ if(!next||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next))return notify('Informe um endereço de e-mail válido.');
  try{
   const client=await getPreClient();
   const {data:{session}}=await client.auth.getSession();
@@ -722,40 +707,8 @@ async function loadPreRegistrations(){try{const c=await getPreClient();const {da
 function renderPreRegistrations(rows){const box=$('#preRegistrationList');if(!rows.length){box.innerHTML='<div class="empty"><div class="empty-icon">📝</div><strong>Nenhuma solicitação recebida</strong><p>Quando uma família enviar a ficha, ela aparecerá aqui.</p></div>';return}box.innerHTML='<div class="pre-table-wrap"><table class="pre-table"><thead><tr><th>Aluno</th><th>Responsável</th><th>Recebido</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+rows.map(r=>{const d=r.payload||{};const status=r.status||'pending';return `<tr><td><strong>${escapeHTML(d.nome||'Sem nome')}</strong><br><small>${escapeHTML(d.escola||'')}</small></td><td>${escapeHTML(d.resp_nome||'')}<br><small>${escapeHTML(d.resp_tel1||'')}</small></td><td>${r.created_at?new Date(r.created_at).toLocaleString('pt-BR'):''}<br><small>${escapeHTML(r.invite_code||'Link geral')}</small></td><td><span class="pre-status ${status}">${status==='approved'?'Aprovado':status==='rejected'?'Rejeitado':'Pendente'}</span></td><td><div class="receipt-actions"><button class="btn btn-blue btn-sm" data-action="view-pre" data-id="${escapeHTML(r.id)}">Ver ficha</button>${status==='pending'?`<button class="btn btn-green btn-sm" data-action="approve-pre" data-id="${escapeHTML(r.id)}">Aprovar</button><button class="btn btn-red btn-sm" data-action="reject-pre" data-id="${escapeHTML(r.id)}">Rejeitar</button>`:''}</div></td></tr>`}).join('')+'</tbody></table></div>';window._preRows=rows}
 function showPreDetails(id){const r=(window._preRows||[]).find(x=>String(x.id)===String(id));if(!r)return;const d=r.payload||{};const lines=Object.entries(d).filter(([k,v])=>k!=='consentimento'&&v!==''&&v!==null&&v!==undefined).map(([k,v])=>k+': '+v).join('\n');alert('Ficha de pré-cadastro\n\n'+lines+'\n\nCódigo: '+(r.invite_code||'Link geral'))}
 async function updatePreStatus(id,status){const row=(window._preRows||[]).find(x=>String(x.id)===String(id));if(!row)return;const d=row.payload||{};if(status==='approved'){const duplicate=students.find(s=>String(s.nome||'').trim().toLocaleLowerCase('pt-BR')===String(d.nome||'').trim().toLocaleLowerCase('pt-BR')&&String(s.resp_tel1||'').replace(/\D/g,'')===String(d.resp_tel1||'').replace(/\D/g,''));if(duplicate){notify('Possível aluno duplicado. Confira o cadastro existente antes de aprovar.');return}if(!confirm('Aprovar o pré-cadastro de '+(d.nome||'aluno')+' e incluí-lo na lista deste aparelho?'))return;const newStudent={...d,id:makeId(),foto:'',pagamentos:{}};students.push(newStudent);if(!saveStudents())return;try{await syncStudentsToCloud();const c=await getPreClient();const {error}=await c.from('pre_cadastros').update({status:'approved',reviewed_at:new Date().toISOString()}).eq('id',id);if(error)throw error;renderAll();await loadPreRegistrations();notify('Pré-cadastro aprovado e adicionado a este aparelho.')}catch(e){students=students.filter(s=>s.id!==newStudent.id);saveStudents();notify('Não foi possível concluir no servidor: '+e.message)}}else{if(!confirm('Rejeitar esta solicitação?'))return;try{const c=await getPreClient();const {error}=await c.from('pre_cadastros').update({status:'rejected',reviewed_at:new Date().toISOString()}).eq('id',id);if(error)throw error;await loadPreRegistrations();notify('Solicitação rejeitada.')}catch(e){notify('Erro ao atualizar: '+e.message)}}}
-async function submitPublicRegistration(event){
-  event.preventDefault();
-  const form=event.currentTarget;
-  const submitButton=form.querySelector('button[type=submit]');
-  const fd=new FormData(form);
-  const payload={};
-  fd.forEach((v,k)=>{if(k!=='consentimento')payload[k]=String(v).trim()});
-  if(!fd.get('consentimento'))return notify('É necessário autorizar o envio dos dados.');
-  if(submitButton.disabled)return;
-  submitButton.disabled=true;
-  submitButton.textContent='Enviando...';
-  try{
-    const c=await getPreClient();
-    const invite=new URLSearchParams(location.search).get('convite')||null;
-    const {error}=await c.from('pre_cadastros').insert({payload,status:'pending',invite_code:invite});
-    if(error)throw error;
-    const protocol='TP-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
-    $('#publicSuccessName').textContent='Aluno(a): '+(payload.nome||'');
-    $('#publicSuccessProtocol').textContent=protocol;
-    $('#publicRegistrationForm').classList.add('hidden');
-    $('#publicRegistrationSuccess').classList.remove('hidden');
-    $('#publicSubmitStatus').textContent='Pré-cadastro recebido.';
-    window._publicConfirmationText='Olá! Enviei o pré-cadastro de '+(payload.nome||'meu filho(a)')+' para o transporte escolar Tia Pauly. Protocolo: '+protocol+'. Aguardo a análise da administração. Obrigado(a)!';
-    notify('Pré-cadastro enviado com sucesso.');
-    window.scrollTo({top:0,behavior:'smooth'});
-  }catch(e){
-    notify('Não foi possível enviar: '+(e.message||'verifique sua conexão.'));
-    $('#publicSubmitStatus').textContent='Não foi possível enviar a ficha. Confira sua conexão e tente novamente.';
-    submitButton.disabled=false;
-    submitButton.textContent='Enviar pré-cadastro';
-  }
-}
+async function submitPublicRegistration(event){event.preventDefault();const form=event.currentTarget;const fd=new FormData(form);const payload={};fd.forEach((v,k)=>{if(k!=='consentimento')payload[k]=String(v).trim()});if(!fd.get('consentimento'))return notify('É necessário autorizar o envio dos dados.');try{const c=await getPreClient();const invite=new URLSearchParams(location.search).get('convite')||null;const {error}=await c.from('pre_cadastros').insert({payload,status:'pending',invite_code:invite});if(error)throw error;form.reset();$('#publicSubmitStatus').textContent='Pré-cadastro enviado! A administração recebeu sua solicitação e entrará em contato. O envio não confirma a contratação.';$('#publicSubmitStatus').style.color='var(--green)';form.querySelector('button[type=submit]').disabled=true;notify('Pré-cadastro enviado com sucesso.')}catch(e){notify('Não foi possível enviar: '+(e.message||'verifique sua conexão.'));$('#publicSubmitStatus').textContent='Não foi possível enviar a ficha. Confira sua conexão e tente novamente.'}}
 function initPublicRegistration(){const params=new URLSearchParams(location.search);if(params.get('cadastro')!=='1')return;$('#lockScreen').classList.add('hidden');$('#appRoot').style.display='none';$('#publicRegistration').classList.remove('hidden');document.title='Pré-cadastro | Tia Pauly';$('#publicRegistrationForm').addEventListener('submit',submitPublicRegistration);document.body.style.background='var(--page)'}
-$('#copyPublicConfirmation')?.addEventListener('click',()=>copyText(window._publicConfirmationText||'Pré-cadastro enviado para Tia Pauly.'));
 $('#savePreConfig')?.addEventListener('click',savePreConfig);
 
 $('#adminPreLogout')?.addEventListener('click',logoutPreAdmin);
