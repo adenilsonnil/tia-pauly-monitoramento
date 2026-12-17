@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#073778">
+<title>Tia Pauly | Transporte Escolar</title>
+<style>
+:root{
+  --navy:#073778;--navy-2:#0b4a91;--blue:#1459a6;--blue-soft:#e8f0fb;
+  --yellow:#ffca05;--yellow-2:#f5b900;--ink:#172b4d;--muted:#68758a;
+  --line:#d8e0eb;--surface:#fff;--page:#f4f7fc;--green:#16865b;
+  --green-soft:#e3f6ed;--orange:#b86a00;--orange-soft:#fff3d8;
+  --red:#bd3030;--red-soft:#fde9e9;--shadow:0 8px 28px rgba(8,44,91,.09);
+  --sidebar:270px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--page);color:var(--ink);min-height:100vh;line-height:1.5}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}
+/* ACESSO */
+.lock-screen{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(145deg,#062e68,#0c4d98)}
+.lock-screen:before{content:"";position:absolute;left:-8%;right:-8%;top:-100px;height:220px;background:var(--yellow);border-radius:0 0 50% 50%;transform:rotate(-3deg);opacity:.98}
+.lock-card{position:relative;width:min(100%,390px);background:#fff;border-radius:24px;padding:34px 28px 28px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.28)}
+.brand-script{font-family:"Brush Script MT","Segoe Script",cursive;font-style:italic;font-weight:900;letter-spacing:-2px;color:var(--yellow);font-size:clamp(2.6rem,8vw,3.8rem);line-height:.95;text-shadow:0 1px 0 rgba(0,0,0,.04)}
+.brand-sub{font-size:.94rem;font-weight:800;color:#fff;letter-spacing:.2px;margin-top:2px}
+.lock-brand{margin:0 auto 24px;background:var(--navy);padding:19px 12px 17px;border-radius:16px;position:relative;overflow:hidden}
+.lock-brand:after{content:"";position:absolute;height:8px;background:var(--yellow);left:-4%;right:-4%;bottom:-5px;border-radius:50%}
+.lock-card h1{font-size:1.35rem;color:var(--navy);margin-bottom:5px}
+.lock-card>p{font-size:.9rem;color:var(--muted);margin-bottom:21px}
+.pin-dots{display:flex;justify-content:center;gap:13px;margin:0 0 20px}
+.pin-dot{width:14px;height:14px;border-radius:50%;background:#dce4ef;transition:.18s}
+.pin-dot.filled{background:var(--navy);transform:scale(1.15)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.pin-pad button{height:52px;border:0;border-radius:12px;background:#f0f4fa;color:var(--navy);font-size:1.2rem;font-weight:800}
+.pin-pad button:active{background:var(--yellow);transform:scale(.97)}
+.pin-pad .empty{visibility:hidden}
+.pin-error{min-height:22px;margin-top:12px;color:var(--red);font-size:.8rem;font-weight:700}
+.pin-hint{font-size:.72rem;color:#8a95a6;margin-top:12px}
+
+.admin-login-form{display:grid;gap:2px;text-align:left}
+.admin-login-form input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);outline:none}
+.admin-login-form input:focus{border-color:#6e9bd3;box-shadow:0 0 0 3px rgba(20,89,166,.1)}
+.lock-card .pin-error{min-height:22px;margin-top:10px}
+
+/* ESTRUTURA / MENU ESQUERDO */
+.sidebar{position:fixed;z-index:1200;inset:0 auto 0 0;width:var(--sidebar);background:var(--navy);color:#fff;display:flex;flex-direction:column;box-shadow:8px 0 28px rgba(4,35,76,.12);transition:transform .28s ease,width .22s ease;overflow:hidden}
+.side-brand{padding:22px 20px 19px;min-height:128px;background:linear-gradient(150deg,#062e68,#0b4a91);border-bottom:1px solid rgba(255,255,255,.12);position:relative}
+.side-brand:after{content:"";position:absolute;bottom:-8px;left:-5%;width:110%;height:15px;background:var(--yellow);border-radius:50%}
+.side-brand .brand-script{font-size:2.55rem;white-space:nowrap}
+.side-brand .brand-sub{font-size:.76rem}
+.side-caption{font-size:.65rem;letter-spacing:1.5px;color:#a9c5e8;font-weight:800;padding:23px 20px 9px;text-transform:uppercase}
+.side-nav{padding:0 12px;display:grid;gap:5px;overflow-y:auto}
+.nav-item{border:0;background:transparent;color:#d9e7f8;border-radius:11px;padding:12px 13px;display:flex;align-items:center;gap:13px;text-align:left;font-weight:650;font-size:.9rem;transition:.18s;white-space:nowrap}
+.nav-item .nav-icon{width:22px;text-align:center;font-size:1.1rem;flex:none}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-item.active{background:var(--yellow);color:var(--navy);box-shadow:0 5px 14px rgba(0,0,0,.13)}
+.side-bottom{margin-top:auto;padding:15px 16px 19px;border-top:1px solid rgba(255,255,255,.12)}
+.side-bottom small{display:block;color:#a9c5e8;font-size:.72rem;line-height:1.5}
+.side-bottom strong{display:block;color:#fff;font-size:.82rem;margin-bottom:2px}
+.side-lock{margin-top:12px;width:100%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:10px;font-weight:650}
+.sidebar-overlay{display:none;position:fixed;inset:0;z-index:1100;background:rgba(3,18,43,.48);backdrop-filter:blur(2px)}
+.sidebar.collapsed{width:78px}
+.sidebar.collapsed .side-brand{padding:22px 5px;min-height:100px;text-align:center}
+.sidebar.collapsed .side-brand .brand-script{font-size:0;letter-spacing:0}
+.sidebar.collapsed .side-brand .brand-script:after{content:"TP";font:900 1.65rem/1 "Segoe UI",sans-serif;color:var(--yellow);letter-spacing:-1px}
+.sidebar.collapsed .side-brand .brand-sub,.sidebar.collapsed .side-caption,.sidebar.collapsed .nav-item span:not(.nav-icon),.sidebar.collapsed .side-bottom{display:none}
+.sidebar.collapsed .side-nav{padding:0 10px}
+.sidebar.collapsed .nav-item{justify-content:center;padding:13px 7px}
+.sidebar.collapsed .nav-item .nav-icon{width:auto;font-size:1.25rem}
+.main{min-height:100vh;margin-left:var(--sidebar);transition:margin-left .22s ease}
+.sidebar.collapsed ~ .main{margin-left:78px}
+.topbar{height:76px;display:flex;align-items:center;gap:15px;padding:0 30px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:800}
+.menu-toggle{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);background:#fff;border-radius:12px;color:var(--navy);font-size:1.25rem;flex:none}
+.menu-toggle:hover{background:var(--blue-soft)}
+.top-title{min-width:0;flex:1}
+.top-title strong{display:block;color:var(--navy);font-size:1rem;line-height:1.2}
+.top-title span{display:block;color:var(--muted);font-size:.75rem;margin-top:3px}
+.top-actions{display:flex;align-items:center;gap:9px}
+.top-date{font-size:.76rem;color:var(--muted);white-space:nowrap}
+.content{max-width:1440px;margin:0 auto;padding:26px 30px 44px}
+.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:21px}
+.page-heading h1{font-size:1.55rem;letter-spacing:-.4px;color:var(--navy)}
+.page-heading p{font-size:.86rem;color:var(--muted);margin-top:3px}
+/* BOTÕES */
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:750;font-size:.84rem;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.16s;text-decoration:none;white-space:nowrap}
+.btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-yellow{background:var(--yellow);color:var(--navy)}
+.btn-light{background:#edf2f8;color:var(--navy)}
+.btn-green{background:#20a464;color:#fff}
+.btn-red{background:var(--red-soft);color:var(--red)}
+.btn-blue{background:#e4efff;color:#174b91}
+.btn-sm{padding:8px 11px;font-size:.76rem;border-radius:8px}
+.icon-btn{width:40px;height:40px;border:1px solid var(--line);background:#fff;border-radius:11px;color:var(--navy);font-size:1rem}
+/* CARDS / PAINEL */
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:19px}
+.stat-card{background:#fff;border:1px solid #e8edf4;border-radius:15px;padding:17px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat-card:after{content:"";position:absolute;right:-18px;top:-22px;width:76px;height:76px;border-radius:50%;background:var(--blue-soft)}
+.stat-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.stat-label{font-size:.72rem;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.55px}
+.stat-icon{width:34px;height:34px;border-radius:10px;background:var(--blue-soft);display:grid;place-items:center;color:var(--navy);font-size:1rem}
+.stat-num{font-size:1.75rem;line-height:1.2;color:var(--navy);font-weight:850;margin-top:12px;position:relative;z-index:1}
+.stat-note{font-size:.72rem;color:var(--muted);margin-top:3px;position:relative;z-index:1}
+.stat-card.green .stat-icon{background:var(--green-soft);color:var(--green)}.stat-card.green .stat-num{color:var(--green)}
+.stat-card.orange .stat-icon{background:var(--orange-soft);color:var(--orange)}.stat-card.orange .stat-num{color:var(--orange)}
+.stat-card.red .stat-icon{background:var(--red-soft);color:var(--red)}.stat-card.red .stat-num{color:var(--red)}
+.panel{background:#fff;border:1px solid #e8edf4;border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:17px 19px;border-bottom:1px solid #edf1f6;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-head h2{font-size:.98rem;color:var(--navy)}
+.panel-head p{font-size:.75rem;color:var(--muted);margin-top:2px}
+.panel-body{padding:18px 19px}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:17px}
+.quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quick-action{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff;text-align:left;color:var(--navy);font-weight:700}
+.quick-action:hover{border-color:#9bb7dc;background:#f8fbff}
+.quick-action .q-icon{width:38px;height:38px;border-radius:11px;background:var(--blue-soft);display:grid;place-items:center;font-size:1.2rem}
+.quick-action small{display:block;font-size:.7rem;color:var(--muted);font-weight:500;margin-top:2px}
+.recent-list{display:grid;gap:0}
+.recent-item{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #eff2f6}
+.recent-item:last-child{border-bottom:0}
+.avatar{width:39px;height:39px;flex:none;border-radius:50%;background:#e9f0fb;color:var(--navy);display:grid;place-items:center;font-weight:850;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.recent-info{min-width:0;flex:1}.recent-info strong{display:block;font-size:.84rem;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recent-info span{display:block;font-size:.72rem;color:var(--muted)}
+/* LISTA DE ALUNOS */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:220px}
+.search-wrap span{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#8794a8}
+.search-wrap input{width:100%;height:44px;padding:0 14px 0 40px;border:1px solid var(--line);border-radius:11px;background:#fff;outline:none;color:var(--ink)}
+.search-wrap input:focus,.field input:focus,.field select:focus,.field textarea:focus,.config-input:focus{border-color:#6e9bd3;box-shadow:0 0 0 3px rgba(20,89,166,.1)}
+.cards{display:grid;gap:13px}
+.student-card{background:#fff;border:1px solid #e7edf5;border-left:5px solid var(--blue);border-radius:14px;box-shadow:0 4px 16px rgba(8,44,91,.055);overflow:hidden}
+.student-card.quitado{border-left-color:var(--green)}.student-card.pendente{border-left-color:var(--yellow-2)}.student-card.atrasado{border-left-color:var(--red)}
+.student-head{width:100%;border:0;background:#fff;display:flex;align-items:center;gap:13px;padding:15px 17px;text-align:left}
+.student-head:hover{background:#fbfcff}
+.student-head .student-main{flex:1;min-width:0}
+.student-name{font-weight:800;color:var(--navy);font-size:.95rem;overflow-wrap:anywhere}
+.student-sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+.status-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;font-size:.68rem;font-weight:800;margin-top:6px}
+.status-tag.quitado{background:var(--green-soft);color:#087349}.status-tag.pendente{background:var(--orange-soft);color:#965600}.status-tag.atrasado{background:var(--red-soft);color:#a32323}
+.chevron{font-size:1.1rem;color:#8a98aa;transition:.2s}.student-card.open .chevron{transform:rotate(180deg)}
+.student-body{display:none;border-top:1px solid #edf1f6;padding:17px}
+.student-card.open .student-body{display:block}
+.info-section{margin-bottom:15px}.info-section:last-of-type{margin-bottom:0}
+.info-title{font-size:.72rem;letter-spacing:.8px;text-transform:uppercase;color:var(--blue);font-weight:850;border-bottom:2px solid var(--yellow);padding-bottom:6px;margin-bottom:9px}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px}
+.info-field label{display:block;font-size:.67rem;color:var(--muted);font-weight:700;margin-bottom:2px}
+.info-field span{font-size:.82rem;color:var(--ink);overflow-wrap:anywhere}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.empty{background:#fff;border:1px dashed #cbd7e6;border-radius:15px;text-align:center;padding:45px 20px;color:var(--muted)}
+.empty .empty-icon{font-size:2.4rem;margin-bottom:8px}.empty strong{color:var(--navy)}.empty p{font-size:.82rem;margin-top:5px}
+/* FINANCEIRO */
+.tip-banner{border:1px solid #f3dfa5;border-left:4px solid var(--yellow-2);background:#fff9e8;color:#79520a;border-radius:11px;padding:12px 15px;font-size:.8rem;margin-bottom:16px}
+.finance-card{background:#fff;border:1px solid #e7edf5;border-radius:14px;box-shadow:0 4px 16px rgba(8,44,91,.055);overflow:hidden;margin-bottom:12px}
+.finance-head{display:flex;align-items:center;gap:12px;padding:15px 17px;cursor:pointer}
+.finance-head .student-main{flex:1;min-width:0}.finance-head strong{display:block;color:var(--navy);font-size:.92rem}.finance-head small{display:block;color:var(--muted);font-size:.74rem;margin-top:3px}
+.finance-body{display:none;padding:0 17px 16px;border-top:1px solid #edf1f6}.finance-card.open .finance-body{display:block;padding-top:14px}
+.payment-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#f5f7fb;margin:7px 0}
+.payment-row.paid{background:var(--green-soft)}.payment-row strong{display:block;color:var(--navy);font-size:.82rem}.payment-row small{display:block;color:var(--muted);font-size:.7rem}.payment-row.paid strong{color:#087349}
+.payment-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* CONFERÊNCIA DE COMPROVANTES */
+.receipt-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);gap:16px;margin-bottom:16px}
+.receipt-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.receipt-form .field.full{grid-column:1/-1}
+.receipt-list{display:grid;gap:10px}
+.receipt-item{background:#fff;border:1px solid #e7edf5;border-radius:13px;padding:14px;display:grid;gap:9px}
+.receipt-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.receipt-top strong{color:var(--navy);font-size:.88rem}
+.receipt-meta{font-size:.75rem;color:var(--muted)}
+.receipt-status{display:inline-flex;padding:4px 9px;border-radius:99px;font-size:.68rem;font-weight:800;background:var(--orange-soft);color:#965600}
+.receipt-status.approved{background:var(--green-soft);color:#087349}
+.receipt-status.rejected{background:var(--red-soft);color:#a32323}
+.receipt-actions{display:flex;gap:7px;flex-wrap:wrap}
+.receipt-note{font-size:.76rem;color:var(--muted);background:#f5f7fb;border-radius:9px;padding:9px 11px}
+@media(max-width:760px){.receipt-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.receipt-form{grid-template-columns:1fr}.receipt-form .field.full{grid-column:auto}}
+
+
+/* PORTAL DE PRÉ-CADASTRO */
+.pre-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pre-card{background:#fff;border:1px solid #e7edf5;border-radius:14px;padding:16px}
+.pre-card h3{color:var(--navy);font-size:.92rem;margin-bottom:6px}
+.pre-card p,.pre-help{font-size:.76rem;color:var(--muted)}
+.pre-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pre-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.pre-table th,.pre-table td{text-align:left;padding:10px 8px;border-bottom:1px solid #edf1f6;vertical-align:top}
+.pre-table th{color:var(--navy);font-size:.7rem;text-transform:uppercase}
+.pre-status{display:inline-block;border-radius:99px;padding:4px 8px;background:var(--orange-soft);color:#965600;font-size:.67rem;font-weight:800}
+.pre-status.approved{background:var(--green-soft);color:#087349}
+.pre-status.rejected{background:var(--red-soft);color:#a32323}
+.public-form-wrap{max-width:850px;margin:24px auto;padding:0 14px 40px}
+.public-form-brand{background:linear-gradient(145deg,#062e68,#0b4a91);color:white;text-align:center;border-radius:16px;padding:22px;margin-bottom:16px;border-bottom:7px solid var(--yellow)}
+.public-form-brand .brand-script{font-size:2.8rem}
+.public-form-section{background:#fff;border:1px solid #e7edf5;border-radius:14px;padding:18px;margin-bottom:13px}
+.public-form-section h2{font-size:.9rem;color:var(--navy);border-bottom:2px solid var(--yellow);padding-bottom:7px;margin-bottom:12px}
+.public-form-footer{text-align:center;color:var(--muted);font-size:.72rem;padding:14px}
+@media(max-width:760px){.pre-grid{grid-template-columns:1fr}.pre-table{min-width:650px}.pre-table-wrap{overflow-x:auto}}
+
+/* CONFIGURAÇÕES */
+.config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.config-card{background:#fff;border:1px solid #e7edf5;border-radius:15px;padding:19px;box-shadow:var(--shadow)}
+.config-card h2{font-size:.96rem;color:var(--navy);margin-bottom:6px}.config-card p{font-size:.77rem;color:var(--muted);margin-bottom:13px}
+.config-input{width:100%;height:43px;border:1px solid var(--line);border-radius:9px;padding:0 12px;background:#fff;margin-bottom:9px;outline:none;color:var(--ink)}
+.config-card .btn{margin-top:2px}
+.danger-zone{border-color:#f2d4d4}.danger-zone h2{color:var(--red)}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:2000;background:rgba(5,24,52,.62);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.active{display:flex}
+.modal{width:min(100%,850px);max-height:94vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 22px 70px rgba(0,0,0,.3)}
+.modal-head{position:sticky;top:0;z-index:5;background:linear-gradient(115deg,var(--navy),var(--navy-2));color:#fff;padding:16px 21px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-head h2{font-size:1.05rem}.modal-close{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.17);color:#fff;font-size:1.1rem}
+.modal-body{padding:20px 22px 24px}
+.photo-row{display:flex;align-items:center;gap:15px;margin-bottom:20px;padding:14px;background:#f7f9fd;border-radius:13px}
+.photo-preview{width:76px;height:76px;border-radius:50%;background:#e5edf9;display:grid;place-items:center;color:var(--navy);font-size:1.8rem;overflow:hidden;flex:none;border:3px solid #fff;box-shadow:0 2px 9px rgba(0,0,0,.08)}
+.photo-preview img{width:100%;height:100%;object-fit:cover}.photo-copy strong{display:block;color:var(--navy);font-size:.88rem}.photo-copy small{display:block;color:var(--muted);font-size:.73rem;margin:3px 0 8px}
+.photo-actions{display:flex;gap:7px;flex-wrap:wrap}.photo-actions label{cursor:pointer}
+.section-title{font-size:.75rem;font-weight:850;letter-spacing:.8px;text-transform:uppercase;color:var(--blue);margin:19px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--yellow)}
+.section-title:first-of-type{margin-top:0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.field.full{grid-column:1/-1}.field label{display:block;font-size:.72rem;font-weight:750;color:#58677e;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;min-height:41px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);outline:none;font-size:.84rem}
+.field input[readonly]{background:#edf3fc;color:#52647e}.field textarea{min-height:72px;resize:vertical}
+.form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.form-actions .btn-primary{flex:1;min-width:145px}
+/* TOAST / IMPRESSÃO */
+.toast{position:fixed;z-index:6000;left:50%;bottom:22px;transform:translate(-50%,120px);opacity:0;pointer-events:none;background:#092f67;color:#fff;border-radius:12px;padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:.84rem;font-weight:700;max-width:90vw;text-align:center;transition:.28s}
+.toast.show{transform:translate(-50%,0);opacity:1}
+#printArea{display:none}
+@media print{body *{visibility:hidden!important}#printArea,#printArea *{visibility:visible!important}#printArea{display:block!important;position:absolute;inset:0;width:100%;padding:20px;background:#fff}}
+/* RESPONSIVO */
+@media(max-width:1050px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .sidebar{transform:translateX(-102%);width:min(84vw,300px)}.sidebar.open{transform:translateX(0)}.sidebar-overlay.show{display:block}
+  .main{margin-left:0}.topbar{height:66px;padding:0 15px;gap:11px}.top-date{display:none}.content{padding:20px 15px 34px}
+  .page-heading{align-items:flex-start;flex-direction:column}.page-heading h1{font-size:1.35rem}.page-heading>.btn{align-self:stretch}
+  .config-grid{grid-template-columns:1fr}.stats-grid{gap:10px}.stat-card{padding:13px}.stat-num{font-size:1.5rem}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-label{font-size:.64rem}.stat-note{font-size:.65rem}
+  .quick-actions{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}
+  .modal-overlay{padding:0;align-items:flex-end}.modal{max-height:96vh;border-radius:18px 18px 0 0}.modal-body{padding:16px}.modal-head{padding:14px 16px}
+  .photo-row{align-items:flex-start}.toolbar .btn{flex:1}.search-wrap{min-width:100%}.student-head{padding:13px}.student-body{padding:14px}
+}
+</style>
+</head>
+<body>
+<!-- ACESSO ADMINISTRATIVO: USUÁRIO ÚNICO -->
+<section class="lock-screen" id="lockScreen" aria-label="Acesso administrativo">
+  <div class="lock-card">
+    <div class="lock-brand"><div class="brand-script" id="lockBrand">Tia Pauly</div><div class="brand-sub">TRANSPORTE ESCOLAR</div></div>
+    <h1>Acesso ao sistema</h1>
+    <p>Entre com o e-mail e a senha da administradora.</p>
+    <form id="adminLoginForm" class="admin-login-form">
+      <div class="field" style="text-align:left;margin-bottom:12px">
+        <label for="adminLoginEmail">E-mail</label>
+        <input id="adminLoginEmail" name="email" type="email" autocomplete="username" required value="adenilsonnil@yahoo.com.br" placeholder="E-mail da administradora">
+      </div>
+      <div class="field" style="text-align:left;margin-bottom:10px">
+        <label for="adminLoginPassword">Senha</label>
+        <input id="adminLoginPassword" name="password" type="password" autocomplete="current-password" required placeholder="Sua senha" minlength="6">
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;min-height:46px">Entrar no TIA PAULY</button>
+      <button class="btn btn-light" type="button" id="adminForgotPassword" style="width:100%;margin-top:9px">Esqueci minha senha</button>
+    </form>
+    <div class="pin-error" id="pinError" aria-live="polite"></div>
+    <div class="pin-hint">Acesso exclusivo da administradora. A autenticação é feita pelo Supabase.</div>
+  </div>
+</section>
+
+<!-- MENU LATERAL: ABRE PELA ESQUERDA -->
+<aside class="sidebar" id="sidebar" aria-label="Menu principal">
+  <div class="side-brand"><div class="brand-script" id="sideBrand">Tia Pauly</div><div class="brand-sub">TRANSPORTE ESCOLAR</div></div>
+  <div class="side-caption">Menu principal</div>
+  <nav class="side-nav">
+    <button class="nav-item active" data-view="dashboard"><span class="nav-icon">▦</span><span>Visão geral</span></button>
+    <button class="nav-item" data-view="alunos"><span class="nav-icon">👧</span><span>Alunos</span></button>
+    <button class="nav-item" data-view="financeiro"><span class="nav-icon">💰</span><span>Financeiro e cobranças</span></button>
+     <button class="nav-item" data-view="comprovantes"><span class="nav-icon">🧾</span><span>Conferir comprovantes</span></button>
+     <button class="nav-item" data-view="precadastros"><span class="nav-icon">📝</span><span>Pré-cadastros</span></button>
+    <button class="nav-item" data-view="config"><span class="nav-icon">⚙️</span><span>Ajustes</span></button>
+  </nav>
+  <div class="side-bottom"><strong id="sideCompanyName">Tia Pauly</strong><small>Gestão de transporte escolar<br>Acesso administrativo protegido pelo Supabase.</small><button class="side-lock" id="sideLock">🔒 Sair do sistema</button></div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- FORMULÁRIO PÚBLICO DE PRÉ-CADASTRO -->
+<section id="publicRegistration" class="hidden">
+  <div class="public-form-wrap">
+    <div class="public-form-brand"><div class="brand-script">Tia Pauly</div><div class="brand-sub">TRANSPORTE ESCOLAR</div><h1 style="font-size:1.15rem;margin-top:12px">Ficha de pré-cadastro</h1><p style="font-size:.8rem;margin-top:4px">Preencha os dados com atenção. Após o envio, a solicitação chegará diretamente à administração.</p></div>
+    <form id="publicRegistrationForm">
+      <section class="public-form-section"><h2>👧 Dados do aluno</h2><div class="form-grid">
+        <div class="field full"><label>Nome completo *</label><input name="nome" required maxlength="120"></div>
+        <div class="field"><label>Data de nascimento</label><input name="nascimento" type="date"></div><div class="field"><label>Apelido</label><input name="apelido"></div>
+        <div class="field"><label>Escola</label><input name="escola"></div><div class="field"><label>Professora</label><input name="professora"></div>
+        <div class="field"><label>Série / Ano</label><input name="serie"></div><div class="field"><label>Período</label><select name="periodo"><option value="">Selecione...</option><option>Manhã</option><option>Tarde</option><option>Integral</option><option>Noite</option></select></div>
+      </div></section>
+      <section class="public-form-section"><h2>📍 Endereço de embarque</h2><div class="form-grid">
+        <div class="field full"><label>Rua</label><input name="emb_rua"></div><div class="field"><label>Número</label><input name="emb_numero"></div><div class="field"><label>Bairro</label><input name="emb_bairro"></div><div class="field full"><label>Referência</label><input name="emb_ref"></div>
+      </div></section>
+      <section class="public-form-section"><h2>📍 Endereço de desembarque</h2><div class="form-grid">
+        <div class="field full"><label>Rua</label><input name="des_rua"></div><div class="field"><label>Número</label><input name="des_numero"></div><div class="field"><label>Bairro</label><input name="des_bairro"></div><div class="field full"><label>Referência</label><input name="des_ref"></div>
+      </div></section>
+      <section class="public-form-section"><h2>👨‍👩‍👧 Responsável</h2><div class="form-grid">
+        <div class="field full"><label>Nome completo *</label><input name="resp_nome" required></div><div class="field"><label>CPF</label><input name="resp_cpf" inputmode="numeric"></div><div class="field"><label>WhatsApp principal *</label><input name="resp_tel1" type="tel" required></div><div class="field"><label>Telefone secundário</label><input name="resp_tel2" type="tel"></div>
+      </div></section>
+      <section class="public-form-section"><h2>🛡️ Autorizados e emergência</h2><div class="form-grid">
+        <div class="field"><label>Autorizado a receber — nome</label><input name="aut_nome"></div><div class="field"><label>Telefone</label><input name="aut_tel" type="tel"></div>
+        <div class="field"><label>Contato de emergência — nome</label><input name="emer_nome"></div><div class="field"><label>Parentesco</label><input name="emer_parentesco"></div><div class="field"><label>Telefone de emergência</label><input name="emer_tel" type="tel"></div>
+      </div></section>
+      <section class="public-form-section"><h2>🚌 Dados do transporte</h2><div class="form-grid">
+        <div class="field"><label>Data de início desejada *</label><input name="data_inicio" type="date" required></div><div class="field"><label>Tipo de transporte</label><select name="tipo_transporte"><option value="">Selecione...</option><option>Ida</option><option>Volta</option><option>Ida e Volta</option></select></div>
+        <div class="field"><label>Dia preferencial do pagamento</label><select name="dia_pagamento"><option value="">Selecione...</option><option>Dia 5</option><option>Dia 10</option><option>Dia 15</option><option>Dia 20</option><option>Dia 25</option></select></div><div class="field"><label>Possui irmão(ã) cadastrado?</label><select name="irmaos"><option value="">Selecione...</option><option>Sim</option><option>Não</option></select></div>
+        <div class="field"><label>Mensalidade informada pela administração (se já combinada)</label><input name="valor_mensalidade" type="number" min="0" step="0.01"></div><div class="field full"><label>Observações importantes</label><textarea name="observacoes"></textarea></div>
+      </div></section>
+      <section class="public-form-section"><label style="display:flex;gap:9px;align-items:flex-start;font-size:.8rem;color:var(--ink)"><input type="checkbox" name="consentimento" required style="margin-top:3px"> Declaro que sou responsável pelo aluno e autorizo o envio destes dados para análise e contato sobre o transporte escolar. *</label><p class="pre-help" style="margin-top:9px">Envie somente informações necessárias. Os dados serão acessíveis à administração do transporte escolar.</p></section>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Enviar pré-cadastro</button></div>
+      <p id="publicSubmitStatus" class="public-form-footer">O envio não confirma a contratação. A administração entrará em contato após analisar a solicitação.</p>
+    </form>
+    <section id="publicRegistrationSuccess" class="public-form-section hidden" aria-live="polite">
+      <div style="text-align:center;padding:18px 8px">
+        <div style="font-size:3rem;color:var(--green)">✓</div>
+        <h2 style="border:0;margin:0 0 8px;font-size:1.25rem">Pré-cadastro enviado com sucesso!</h2>
+        <p id="publicSuccessName" style="font-weight:800;color:var(--navy);margin-bottom:8px"></p>
+        <p>Recebemos os dados e encaminhamos sua solicitação para análise da administração do transporte escolar.</p>
+        <p style="margin-top:10px">A administradora poderá entrar em contato para confirmar informações. O envio desta ficha ainda não confirma a contratação.</p>
+        <div class="receipt-note" style="margin:16px auto;max-width:460px;text-align:left">
+          <strong>Protocolo de envio:</strong>
+          <div id="publicSuccessProtocol" style="font-weight:800;color:var(--navy);margin-top:4px"></div>
+          <p style="margin-top:6px">Guarde este número para referência.</p>
+        </div>
+        <button class="btn btn-primary" id="copyPublicConfirmation" type="button">Copiar confirmação</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- APLICATIVO -->
+<div class="main" id="appRoot" style="display:none">
+  <header class="topbar">
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu lateral">☰</button>
+    <div class="top-title"><strong id="topCompany">Tia Pauly · Gestão Escolar</strong><span id="topSubtitle">Painel de controle do transporte escolar</span></div>
+    <div class="top-date" id="todayLabel"></div>
+    <div class="top-actions"><button class="btn btn-yellow btn-sm" id="topNewStudent">＋ Novo aluno</button></div>
+  </header>
+  <main class="content">
+    <!-- VISÃO GERAL -->
+    <section class="view" id="view-dashboard">
+      <div class="page-heading"><div><h1>Visão geral</h1><p>Acompanhe os alunos e a situação das mensalidades.</p></div><button class="btn btn-primary" data-action="new-student">＋ Cadastrar aluno</button></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span class="stat-label">Alunos cadastrados</span><span class="stat-icon">👧</span></div><div class="stat-num" id="dashTotal">0</div><div class="stat-note">Total de cadastros</div></article>
+        <article class="stat-card green"><div class="stat-top"><span class="stat-label">Em dia</span><span class="stat-icon">✓</span></div><div class="stat-num" id="dashPaid">0</div><div class="stat-note">Mensalidade atual quitada</div></article>
+        <article class="stat-card orange"><div class="stat-top"><span class="stat-label">Pendentes</span><span class="stat-icon">◷</span></div><div class="stat-num" id="dashPending">0</div><div class="stat-note">Sem atraso anterior</div></article>
+        <article class="stat-card red"><div class="stat-top"><span class="stat-label">Atrasados</span><span class="stat-icon">!</span></div><div class="stat-num" id="dashLate">0</div><div class="stat-note">Possuem meses anteriores em aberto</div></article>
+      </div>
+      <div class="dashboard-grid">
+        <section class="panel"><div class="panel-head"><div><h2>Acesso rápido</h2><p>Atalhos para as tarefas mais usadas.</p></div></div><div class="panel-body"><div class="quick-actions">
+          <button class="quick-action" data-action="new-student"><span class="q-icon">👧</span><span>Novo aluno<small>Preencher ficha cadastral</small></span></button>
+          <button class="quick-action" data-view="alunos"><span class="q-icon">📋</span><span>Ver alunos<small>Consultar e editar cadastros</small></span></button>
+          <button class="quick-action" data-view="financeiro"><span class="q-icon">💳</span><span>Ver cobranças<small>Registrar mensalidades</small></span></button>
+          <button class="quick-action" data-view="config"><span class="q-icon">💾</span><span>Backup e ajustes<small>Exportar ou importar dados</small></span></button>
+        </div></div></section>
+        <section class="panel"><div class="panel-head"><div><h2>Alunos recentes</h2><p>Últimos cadastros adicionados.</p></div><button class="btn btn-light btn-sm" data-view="alunos">Ver todos</button></div><div class="panel-body"><div class="recent-list" id="recentStudents"></div></div></section>
+      </div>
+    </section>
+
+    <!-- ALUNOS -->
+    <section class="view hidden" id="view-alunos">
+      <div class="page-heading"><div><h1>Cadastro de alunos</h1><p>Consulte, cadastre e atualize as fichas dos estudantes.</p></div><button class="btn btn-yellow" data-action="new-student">＋ Novo aluno</button></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span class="stat-label">Total de alunos</span><span class="stat-icon">👧</span></div><div class="stat-num" id="studentTotal">0</div></article>
+        <article class="stat-card green"><div class="stat-top"><span class="stat-label">Em dia</span><span class="stat-icon">✓</span></div><div class="stat-num" id="studentPaid">0</div></article>
+        <article class="stat-card orange"><div class="stat-top"><span class="stat-label">Pendentes</span><span class="stat-icon">◷</span></div><div class="stat-num" id="studentPending">0</div></article>
+        <article class="stat-card red"><div class="stat-top"><span class="stat-label">Atrasados</span><span class="stat-icon">!</span></div><div class="stat-num" id="studentLate">0</div></article>
+      </div>
+      <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="studentSearch" type="search" placeholder="Buscar por nome, escola ou responsável..."></div><button class="btn btn-primary" data-action="new-student">＋ Cadastrar</button></div>
+      <div class="cards" id="studentList"></div>
+      <div class="empty hidden" id="studentEmpty"><div class="empty-icon">👧🚌</div><strong>Nenhum aluno encontrado</strong><p>Cadastre um aluno ou ajuste sua busca.</p></div>
+    </section>
+
+    <!-- FINANCEIRO -->
+    <section class="view hidden" id="view-financeiro">
+      <div class="page-heading"><div><h1>Financeiro e cobranças</h1><p>Acompanhe mensalidades, registre pagamentos e envie lembretes.</p></div></div>
+      <div class="tip-banner">💡 <strong>Dica:</strong> use o botão de WhatsApp para enviar a cobrança ao responsável. Quando receber o Pix, registre o pagamento no mês correspondente.</div>
+      <div class="stats-grid">
+        <article class="stat-card orange"><div class="stat-top"><span class="stat-label">A receber neste mês</span><span class="stat-icon">💰</span></div><div class="stat-num" id="finCurrent">R$ 0,00</div><div class="stat-note">Mensalidades do mês atual em aberto</div></article>
+        <article class="stat-card red"><div class="stat-top"><span class="stat-label">Em atraso</span><span class="stat-icon">⚠</span></div><div class="stat-num" id="finLate">R$ 0,00</div><div class="stat-note">Meses anteriores não pagos</div></article>
+        <article class="stat-card"><div class="stat-top"><span class="stat-label">Responsáveis com débito</span><span class="stat-icon">👥</span></div><div class="stat-num" id="finDebtors">0</div><div class="stat-note">Alunos com pelo menos um mês em aberto</div></article>
+        <article class="stat-card green"><div class="stat-top"><span class="stat-label">Recebido neste mês</span><span class="stat-icon">✓</span></div><div class="stat-num" id="finReceived">R$ 0,00</div><div class="stat-note">Pagamentos registrados no mês atual</div></article>
+      </div>
+      <div id="financeList"></div>
+      <div class="empty hidden" id="financeEmpty"><div class="empty-icon">🎉</div><strong>Todos em dia!</strong><p>Não há mensalidades em aberto neste momento.</p></div>
+    </section>
+
+    <!-- CONFERÊNCIA DE COMPROVANTES -->
+    <section class="view hidden" id="view-comprovantes">
+      <div class="page-heading">
+        <div><h1>Conferência de comprovantes</h1><p>Importe o arquivo recebido pelo WhatsApp, confira os dados e aprove a baixa manualmente.</p></div>
+      </div>
+      <div class="tip-banner">🔒 <strong>Privacidade:</strong> os arquivos e registros ficam neste navegador. A importação não envia comprovantes a serviços externos. O sistema compara os dados informados; não confirma a liquidação bancária.</div>
+      <div class="receipt-grid">
+        <section class="panel">
+          <div class="panel-head"><div><h2>＋ Importar comprovante</h2><p>PDF, JPG ou PNG. Preencha os dados conforme o comprovante.</p></div></div>
+          <div class="panel-body">
+            <form id="receiptForm">
+              <div class="receipt-form">
+                <div class="field full"><label>Arquivo do comprovante *</label><input id="receiptFile" type="file" accept=".pdf,image/jpeg,image/png,image/webp" required></div>
+                <div class="field full"><label>Aluno *</label><select id="receiptStudent" required><option value="">Selecione o aluno...</option></select></div>
+                <div class="field"><label>Valor recebido (R$) *</label><input id="receiptAmount" type="number" min="0.01" step="0.01" required placeholder="0,00"></div>
+                <div class="field"><label>Data do pagamento *</label><input id="receiptDate" type="date" required></div>
+                <div class="field"><label>Mensalidade referente a *</label><input id="receiptMonth" type="month" required></div>
+                <div class="field"><label>Identificador da transação (opcional)</label><input id="receiptTransaction" maxlength="120" placeholder="ID / E2E / autenticação"></div>
+                <div class="field full"><label>Observações</label><textarea id="receiptNotes" placeholder="Informações adicionais para conferência..."></textarea></div>
+              </div>
+              <div class="form-actions"><button class="btn btn-primary" type="submit">📥 Guardar para conferência</button><button class="btn btn-light" type="reset">Limpar</button></div>
+            </form>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>Como funciona a validação</h2><p>Conferência automática dos campos preenchidos.</p></div></div>
+          <div class="panel-body">
+            <div class="receipt-note">1. O arquivo é guardado localmente neste aparelho.</div>
+            <div class="receipt-note" style="margin-top:8px">2. O sistema compara aluno, mês, valor e situação da mensalidade.</div>
+            <div class="receipt-note" style="margin-top:8px">3. Se houver divergência, duplicidade ou mês já quitado, o comprovante fica sinalizado.</div>
+            <div class="receipt-note" style="margin-top:8px">4. A baixa só acontece quando você clicar em <strong>Aprovar e dar baixa</strong>.</div>
+            <p class="receipt-meta" style="margin-top:12px">Esta versão não usa OCR nem inteligência artificial: os dados são digitados pela administração, sem custo por leitura ou envio de documentos.</p>
+          </div>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Comprovantes importados</h2><p id="receiptSummary">Nenhum comprovante importado.</p></div><button class="btn btn-light btn-sm" id="refreshReceipts" type="button">↻ Atualizar</button></div>
+        <div class="panel-body"><div class="receipt-list" id="receiptList"></div><div class="empty hidden" id="receiptEmpty"><div class="empty-icon">🧾</div><strong>Nenhum comprovante por aqui</strong><p>Importe o primeiro arquivo para iniciar a conferência.</p></div></div>
+      </section>
+    </section>
+
+    <!-- PRÉ-CADASTROS -->
+    <section class="view hidden" id="view-precadastros">
+      <div class="page-heading"><div><h1>Pré-cadastros</h1><p>Receba fichas preenchidas pelas famílias e aprove os alunos.</p></div></div>
+      <div class="pre-grid">
+        <section class="pre-card">
+          <h3>🔗 Link geral de cadastro</h3>
+          <p>O mesmo link pode ser enviado a qualquer responsável pelo WhatsApp.</p>
+          <div class="pre-actions"><button class="btn btn-primary" id="copyGeneralLink">Copiar link geral</button><button class="btn btn-light" id="openPublicForm">Abrir formulário</button></div>
+        </section>
+        <section class="pre-card">
+          <h3>👤 Link individual</h3>
+          <p>Gere um link identificado para uma família. O código ajuda a identificar a origem da ficha, mas não substitui autenticação.</p>
+          <div class="field" style="margin-top:10px"><label>Nome do responsável (referência)</label><input id="inviteName" placeholder="Ex.: Maria Oliveira"></div>
+          <div class="pre-actions"><button class="btn btn-yellow" id="generateInvite">Gerar e copiar link</button></div>
+        </section>
+      </div>
+      <section class="panel" style="margin-top:16px">
+        <div class="panel-head"><div><h2>Conexão segura com Supabase</h2><p>Projeto conectado e sessão da administradora.</p></div></div>
+        <div class="panel-body">
+          <div class="form-grid">
+            <div class="field"><label>URL do projeto</label><input id="preSupabaseUrl" readonly></div>
+            <div class="field"><label>Chave pública</label><input id="preSupabaseKey" readonly></div>
+          </div>
+          <div class="pre-actions"><button class="btn btn-light" id="adminPreLogout" type="button">Sair da conta</button></div>
+          <p class="pre-help" id="preConnectionStatus" style="margin-top:10px">Aguarde a autenticação da administradora.</p>
+        </div>
+      </section>
+      <section class="panel" style="margin-top:16px">
+        <div class="panel-head"><div><h2>Solicitações recebidas</h2><p id="preAdminStatus">Entre com a conta administradora para consultar as fichas.</p></div><div class="pre-actions"><button class="btn btn-light btn-sm" id="syncStudentsCloud">↕ Sincronizar alunos</button><button class="btn btn-light btn-sm" id="refreshPreRegistrations">↻ Atualizar</button></div></div>
+        <div class="panel-body"><div id="preRegistrationList" class="empty"><div class="empty-icon">📝</div><strong>Aguardando conexão</strong><p>Configure o Supabase e entre como administradora.</p></div></div>
+      </section>
+      <div class="tip-banner" style="margin-top:14px">🔐 Segurança: os responsáveis podem enviar fichas sem acessar dados de outras famílias. A leitura e a aprovação exigem login Supabase. O PIN local do aplicativo, sozinho, não protege dados no servidor.</div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="view hidden" id="view-config">
+      <div class="page-heading"><div><h1>Ajustes do aplicativo</h1><p>Personalize os dados, a segurança e os backups do sistema.</p></div></div>
+      <div class="config-grid">
+        <section class="config-card"><h2>🏷️ Nome da empresa</h2><p>O nome aparece no menu e no cabeçalho do aplicativo.</p><input class="config-input" id="cfgCompany" maxlength="50" placeholder="Nome do transporte escolar"><button class="btn btn-primary" id="saveCompany">Salvar nome</button></section>
+        <section class="config-card"><h2>💵 Mensalidade padrão</h2><p>Este valor será sugerido ao cadastrar um novo aluno.</p><input class="config-input" type="number" min="0" step="0.01" id="cfgValue" placeholder="0,00"><button class="btn btn-primary" id="saveValue">Salvar valor</button></section>
+        <section class="config-card"><h2>🔑 Chave Pix</h2><p>A chave será incluída automaticamente nas mensagens de cobrança.</p><input class="config-input" id="cfgPix" placeholder="CPF, e-mail, telefone ou chave aleatória"><button class="btn btn-primary" id="savePix">Salvar chave Pix</button></section>
+        <section class="config-card">
+<h2>🔐 Minha conta administrativa</h2>
+<p>Gerencie seu acesso. As alterações são feitas diretamente no Supabase Auth.</p>
+<p id="adminAccountLabel" class="status-tag quitado">Sessão administrativa protegida</p>
+<div class="section-title">Alterar senha</div>
+<input class="config-input" id="accountCurrentPassword" type="password" autocomplete="current-password" placeholder="Senha atual">
+<input class="config-input" id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Nova senha (mínimo 8 caracteres)">
+<input class="config-input" id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Confirmar nova senha">
+<button class="btn btn-primary" id="changeAccountPassword" type="button">Atualizar senha</button>
+<div class="section-title">Alterar e-mail</div>
+<input class="config-input" id="accountNewEmail" type="email" placeholder="Novo e-mail administrativo">
+<button class="btn btn-blue" id="changeAccountEmail" type="button">Solicitar alteração de e-mail</button>
+<p class="pre-help">A alteração do e-mail depende da confirmação enviada pelo Supabase ao(s) endereço(s) exigido(s) pela configuração do projeto.</p>
+<button class="btn btn-red" id="configLogout" type="button" style="margin-top:14px">Sair da conta</button>
+</section>
+        <section class="config-card"><h2>📤 Exportar backup</h2><p>Baixe uma cópia dos alunos, pagamentos e configurações para guardar ou transferir para outro aparelho.</p><button class="btn btn-primary" id="exportBackup">📤 Exportar dados</button></section>
+        <section class="config-card"><h2>📥 Importar backup</h2><p>Restaure um arquivo JSON exportado anteriormente. A importação substitui os dados atuais.</p><input type="file" id="importFile" accept=".json,application/json" class="config-input"><button class="btn btn-yellow" id="importBackup">Importar arquivo</button></section>
+        <section class="config-card danger-zone"><h2>🗑️ Zona de perigo</h2><p>Apaga todos os alunos e as configurações salvas neste aparelho. Esta ação não pode ser desfeita.</p><button class="btn btn-red" id="deleteAll">Apagar todos os dados</button></section>
+        <section class="config-card"><h2>ℹ️ Sobre os dados</h2><p>Este aplicativo funciona localmente neste navegador. Exporte backups regularmente e mantenha-os em local seguro. O PIN é uma proteção simples da interface, não substitui criptografia ou autenticação em servidor.</p><span class="status-tag quitado">● Armazenamento local ativo</span></section>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL DE CADASTRO -->
+<div class="modal-overlay" id="studentModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modalTitle">Cadastro do aluno</h2><button type="button" class="modal-close" id="closeModal" aria-label="Fechar">×</button></div>
+    <div class="modal-body">
+      <form id="studentForm">
+        <div class="photo-row"><div class="photo-preview" id="photoPreview">📷</div><div class="photo-copy"><strong>Foto do aluno</strong><small>Opcional. Adicione uma foto para identificar o estudante.</small><div class="photo-actions"><label class="btn btn-blue btn-sm" for="photoInput">＋ Adicionar foto</label><input type="file" id="photoInput" accept="image/*" hidden><button type="button" class="btn btn-light btn-sm" id="removePhoto">Remover</button></div></div></div>
+        <div class="section-title">👧 Dados do aluno</div>
+        <div class="form-grid">
+          <div class="field full"><label>Nome completo *</label><input name="nome" required maxlength="120" placeholder="Digite o nome completo"></div>
+          <div class="field"><label>Data de nascimento</label><input type="date" name="nascimento" id="birthDate"></div>
+          <div class="field"><label>Idade</label><input name="idade" id="studentAge" readonly placeholder="Calculada automaticamente"></div>
+          <div class="field"><label>Apelido (opcional)</label><input name="apelido" placeholder="Como gosta de ser chamado"></div>
+          <div class="field"><label>Escola</label><input name="escola" placeholder="Nome da escola"></div>
+          <div class="field"><label>Nome da professora</label><input name="professora"></div>
+          <div class="field"><label>Série / Ano</label><input name="serie"></div>
+          <div class="field"><label>Período</label><select name="periodo"><option value="">Selecione...</option><option>Manhã</option><option>Tarde</option><option>Integral</option><option>Noite</option></select></div>
+        </div>
+        <div class="section-title">📍 Endereço de embarque</div>
+        <div class="form-grid"><div class="field full"><label>Rua</label><input name="emb_rua"></div><div class="field"><label>Número</label><input name="emb_numero"></div><div class="field"><label>Bairro</label><input name="emb_bairro"></div><div class="field full"><label>Referência</label><input name="emb_ref"></div></div>
+        <div class="section-title">📍 Endereço de desembarque</div>
+        <div class="form-grid"><div class="field full"><label>Rua</label><input name="des_rua"></div><div class="field"><label>Número</label><input name="des_numero"></div><div class="field"><label>Bairro</label><input name="des_bairro"></div><div class="field full"><label>Referência</label><input name="des_ref"></div></div>
+        <div class="section-title">👨‍👩‍👧 Responsável</div>
+        <div class="form-grid"><div class="field full"><label>Nome completo</label><input name="resp_nome"></div><div class="field"><label>CPF</label><input name="resp_cpf" inputmode="numeric" placeholder="000.000.000-00"></div><div class="field"><label>Telefone principal (WhatsApp)</label><input name="resp_tel1" type="tel" placeholder="(00) 90000-0000"></div><div class="field"><label>Telefone secundário</label><input name="resp_tel2" type="tel"></div></div>
+        <div class="section-title">🛡️ Autorizado a receber</div>
+        <div class="form-grid"><div class="field"><label>Nome</label><input name="aut_nome"></div><div class="field"><label>Telefone</label><input name="aut_tel" type="tel"></div></div>
+        <div class="section-title">🚨 Contato de emergência</div>
+        <div class="form-grid"><div class="field"><label>Nome</label><input name="emer_nome"></div><div class="field"><label>Parentesco</label><input name="emer_parentesco"></div><div class="field"><label>Telefone</label><input name="emer_tel" type="tel"></div></div>
+        <div class="section-title">📝 Observações importantes</div>
+        <div class="form-grid"><div class="field full"><label>Alergias, cuidados ou outras informações</label><textarea name="observacoes" placeholder="Registre informações importantes para o transporte..."></textarea></div></div>
+        <div class="section-title">🚌 Dados do transporte</div>
+        <div class="form-grid"><div class="field"><label>Data de início *</label><input type="date" name="data_inicio" required></div><div class="field"><label>Tipo de transporte</label><select name="tipo_transporte"><option value="">Selecione...</option><option>Ida</option><option>Volta</option><option>Ida e Volta</option></select></div><div class="field"><label>Dia do pagamento</label><select name="dia_pagamento"><option value="">Selecione...</option><option>Dia 5</option><option>Dia 10</option><option>Dia 15</option><option>Dia 20</option><option>Dia 25</option></select></div><div class="field"><label>Irmão(ã) cadastrado?</label><select name="irmaos"><option value="">Selecione...</option><option>Sim</option><option>Não</option></select></div><div class="field"><label>Mensalidade (R$)</label><input name="valor_mensalidade" type="number" min="0" step="0.01" placeholder="0,00"></div></div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">💾 Salvar cadastro</button><button type="button" class="btn btn-light" id="cancelModal">Cancelar</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<div id="printArea"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* Compatível com os dados do HTML anterior: gr_alunos, gr_pin, gr_valor e gr_pix. */
+const $ = (selector, root=document) => root.querySelector(selector);
+const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
+const STORAGE = {students:'gr_alunos',pin:'gr_pin',value:'gr_valor',pix:'gr_pix',company:'gr_empresa'};
+let students = loadStudents();
+let editingId = null;
+let pinBuffer = '';
+let currentPhoto = '';
+let toastTimer = null;
+let receipts = readJSON('gr_comprovantes',[]);
+const RECEIPT_DB='tia_pauly_receipts';
+const RECEIPT_STORE='files';
+function saveReceipts(){try{localStorage.setItem('gr_comprovantes',JSON.stringify(receipts));return true}catch(error){notify('Não foi possível salvar o registro. Exporte um backup e libere espaço.');return false}}
+function openReceiptDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('Armazenamento de arquivos indisponível neste navegador.'));return}const request=indexedDB.open(RECEIPT_DB,1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(RECEIPT_STORE))db.createObjectStore(RECEIPT_STORE)};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
+async function saveReceiptFile(id,file){const db=await openReceiptDB();return new Promise((resolve,reject)=>{const tx=db.transaction(RECEIPT_STORE,'readwrite');tx.objectStore(RECEIPT_STORE).put(file,id);tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();reject(tx.error)}})}
+async function getReceiptFile(id){const db=await openReceiptDB();return new Promise((resolve,reject)=>{const tx=db.transaction(RECEIPT_STORE,'readonly');const req=tx.objectStore(RECEIPT_STORE).get(id);req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)}})}
+async function deleteReceiptFile(id){try{const db=await openReceiptDB();await new Promise((resolve,reject)=>{const tx=db.transaction(RECEIPT_STORE,'readwrite');tx.objectStore(RECEIPT_STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch(error){console.warn(error)}}
+
+function readJSON(key, fallback){try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback}catch{return fallback}}
+function loadStudents(){const value=readJSON(STORAGE.students,[]);return Array.isArray(value)?value:[]}
+function saveStudents(){try{localStorage.setItem(STORAGE.students,JSON.stringify(students));return true}catch(error){notify('Não foi possível salvar. Exporte um backup e libere espaço no aparelho.');return false}}
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+function makeId(){return 'aluno_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)}
+function money(value){return 'R$ '+(Number(value)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function notify(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800)}
+function today(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function monthKey(date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`}
+function currentMonth(){return monthKey(today())}
+function parseMonth(key){const [year,month]=String(key).split('-').map(Number);return new Date(year,month-1,1)}
+function monthName(key){const d=parseMonth(key);return d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}
+function monthsFor(student){if(!student.data_inicio)return[];const parts=student.data_inicio.split('-').map(Number);if(parts.length!==3||!parts[0]||!parts[1])return[];let cursor=new Date(parts[0],parts[1]-1,1);const end=parseMonth(currentMonth());const result=[];while(cursor<=end&&result.length<240){result.push(monthKey(cursor));cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1)}return result}
+function openMonths(student){const payments=student.pagamentos||{};return monthsFor(student).filter(key=>!payments[key])}
+function paymentStatus(student){const open=openMonths(student);if(open.some(key=>key<currentMonth()))return'atrasado';if((student.pagamentos||{})[currentMonth()])return'quitado';return'pendente'}
+function statusLabel(status){return status==='quitado'?'✓ Em dia':status==='atrasado'?'⚠ Atrasado':'◷ Pendente'}
+function ageFromDate(value){if(!value)return'';const [y,m,d]=value.split('-').map(Number);if(!y||!m||!d)return'';const now=today();let age=now.getFullYear()-y;if(now.getMonth()+1<m||(now.getMonth()+1===m&&now.getDate()<d))age--;return age>=0&&age<=120?String(age):''}
+function getCompany(){return localStorage.getItem(STORAGE.company)||'Tia Pauly'}
+function refreshBrand(){const name=getCompany();$('#lockBrand').textContent=name;$('#sideBrand').textContent=name;$('#sideCompanyName').textContent=name;$('#topCompany').textContent=name+' · Gestão Escolar';document.title=name+' | Transporte Escolar'}
+function renderAll(){renderDashboard();renderStudents();renderFinance();refreshBrand()}
+
+/* MENU LATERAL ESQUERDO */
+function openSidebar(){if(window.matchMedia('(max-width:760px)').matches){$('#sidebar').classList.add('open');$('#sidebarOverlay').classList.add('show')}else{$('#sidebar').classList.toggle('collapsed')}}
+function closeSidebar(){$('#sidebar').classList.remove('open');$('#sidebarOverlay').classList.remove('show')}
+function showView(view){$$('.view').forEach(section=>section.classList.toggle('hidden',section.id!=='view-'+view));$$('.nav-item').forEach(button=>button.classList.toggle('active',button.dataset.view===view));const labels={dashboard:['Visão geral','Painel de controle do transporte escolar'],alunos:['Cadastro de alunos','Consulte e gerencie as fichas dos estudantes'],financeiro:['Financeiro e cobranças','Controle de mensalidades e recebimentos'],comprovantes:['Conferência de comprovantes','Importação manual e validação de pagamentos'],precadastros:['Pré-cadastros','Solicitações enviadas pelas famílias'],config:['Ajustes','Preferências, segurança e backups']};$('#topSubtitle').textContent=(labels[view]||labels.dashboard)[1];if(view==='dashboard')renderDashboard();if(view==='alunos')renderStudents();if(view==='financeiro')renderFinance();if(view==='comprovantes')renderReceipts();if(view==='precadastros')loadPreAdminView();if(view==='config')loadConfig();closeSidebar();window.scrollTo({top:0,behavior:'smooth'})}
+
+/* GERENCIAMENTO DA CONTA ADMINISTRADORA */
+async function changeAdminPassword(){
+ const current=$('#accountCurrentPassword').value;
+ const next=$('#accountNewPassword').value;
+ const confirmNext=$('#accountConfirmPassword').value;
+ if(!current||!next||!confirmNext)return notify('Preencha os três campos de senha.');
+ if(next.length<8)return notify('A nova senha deve ter pelo menos 8 caracteres.');
+ if(next!==confirmNext)return notify('A confirmação da nova senha não confere.');
+ try{
+  const client=await getPreClient();
+  const {data:{session}}=await client.auth.getSession();
+  if(!session?.user?.email)throw new Error('Sua sessão expirou. Entre novamente.');
+  const {error:verifyError}=await client.auth.signInWithPassword({email:session.user.email,password:current});
+  if(verifyError)throw new Error('A senha atual não confere.');
+  const {error}=await client.auth.updateUser({password:next});
+  if(error)throw error;
+  $('#accountCurrentPassword').value='';$('#accountNewPassword').value='';$('#accountConfirmPassword').value='';
+  notify('Senha atualizada no Supabase com sucesso.');
+ }catch(error){notify(error.message||'Não foi possível atualizar a senha.');}
+}
+async function changeAdminEmail(){
+ const next=$('#accountNewEmail').value.trim().toLowerCase();
+ if(!next||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(next))return notify('Informe um endereço de e-mail válido.');
+ try{
+  const client=await getPreClient();
+  const {data:{session}}=await client.auth.getSession();
+  if(!session)throw new Error('Sua sessão expirou. Entre novamente.');
+  if(next===session.user.email?.toLowerCase())throw new Error('Este já é o e-mail atual.');
+  const {error}=await client.auth.updateUser({email:next});
+  if(error)throw error;
+  $('#accountNewEmail').value='';
+  notify('Solicitação enviada. Confirme a alteração pelo e-mail recebido.');
+ }catch(error){notify(error.message||'Não foi possível solicitar a alteração do e-mail.');}
+}
+
+/* LOGIN ADMINISTRATIVO — SUPABASE AUTH */
+function showLoginError(message){const el=$('#pinError');if(el)el.textContent=message||''}
+function showAppForAdmin(session){preAdminSession=session;$('#lockScreen').style.display='none';$('#appRoot').style.display='block';$('#adminAccountLabel').textContent='Conectado: '+(session?.user?.email||ADMIN_EMAIL);$('#todayLabel').textContent=today().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});renderAll();showView('dashboard');}
+async function handleAdminLogin(event){event.preventDefault();showLoginError('');const email=$('#adminLoginEmail').value.trim().toLowerCase();const password=$('#adminLoginPassword').value;if(email!==ADMIN_EMAIL.toLowerCase()){showLoginError('Este e-mail não está autorizado como administrador.');return}const button=$('#adminLoginForm button[type="submit"]');button.disabled=true;button.textContent='Verificando acesso...';try{const client=await getPreClient();const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;preAdminSession=data.session;showAppForAdmin(data.session);$('#adminLoginPassword').value='';setPreStatus('Conectado ao Supabase com sessão autenticada.');try{await syncStudentsFromCloud();await loadPreRegistrations()}catch(syncError){notify('Acesso autorizado; sincronização pendente: '+syncError.message)}notify('Bem-vindo ao TIA PAULY.')}catch(error){showLoginError(error.message==='Invalid login credentials'?'E-mail ou senha incorretos.':(error.message||'Não foi possível entrar.'));}finally{button.disabled=false;button.textContent='Entrar no TIA PAULY';}}
+async function restoreAdminSession(){if(new URLSearchParams(location.search).get('cadastro')==='1')return;try{const client=await getPreClient();const {data:{session}}=await client.auth.getSession();if(session&&session.user?.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase()){showAppForAdmin(session);try{await syncStudentsFromCloud();await loadPreRegistrations()}catch(error){console.warn('Sincronização pendente:',error)}}else{$('#lockScreen').style.display='flex';$('#appRoot').style.display='none';if(session)await client.auth.signOut()}}catch(error){console.warn('Sessão administrativa não restaurada:',error)}}
+async function requestAdminPasswordReset(){const email=$('#adminLoginEmail').value.trim().toLowerCase();if(email!==ADMIN_EMAIL.toLowerCase()){showLoginError('Informe o e-mail autorizado da administradora.');return}try{const client=await getPreClient();const {error}=await client.auth.resetPasswordForEmail(email);if(error)throw error;showLoginError('Se o serviço de e-mail estiver habilitado, você receberá um link de recuperação. Confira também o spam.')}catch(error){showLoginError(error.message||'Não foi possível solicitar a recuperação.')}} 
+async function unlockApp(){const client=await getPreClient();const {data:{session}}=await client.auth.getSession();if(!session||session.user?.email?.toLowerCase()!==ADMIN_EMAIL.toLowerCase())throw new Error('Faça login como administradora.');showAppForAdmin(session)}
+async function lockApp(){try{const client=await getPreClient();await client.auth.signOut()}catch(error){console.warn(error)}preAdminSession=null;$('#appRoot').style.display='none';$('#lockScreen').style.display='flex';$('#adminLoginPassword').value='';showLoginError('');closeSidebar();}
+
+/* PAINEL */
+function counts(){const result={total:students.length,paid:0,pending:0,late:0};students.forEach(student=>{const status=paymentStatus(student);if(status==='quitado')result.paid++;else if(status==='atrasado')result.late++;else result.pending++});return result}
+function renderDashboard(){const c=counts();$('#dashTotal').textContent=c.total;$('#dashPaid').textContent=c.paid;$('#dashPending').textContent=c.pending;$('#dashLate').textContent=c.late;const recent=[...students].slice(-5).reverse();const box=$('#recentStudents');if(!recent.length){box.innerHTML='<div class="empty"><div class="empty-icon">🚌</div><strong>Nenhum aluno cadastrado</strong><p>Use o botão Novo aluno para começar.</p></div>';return}box.innerHTML=recent.map(student=>{const initials=(student.nome||'?').trim().split(/\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase();const photo=validPhoto(student.foto);return `<div class="recent-item"><div class="avatar">${photo?`<img src="${photo}" alt="">`:escapeHTML(initials)}</div><div class="recent-info"><strong>${escapeHTML(student.nome||'Sem nome')}</strong><span>${escapeHTML(student.escola||'Escola não informada')} · ${escapeHTML(student.serie||'')}</span></div><span class="status-tag ${paymentStatus(student)}">${statusLabel(paymentStatus(student))}</span></div>`}).join('')}
+
+/* ALUNOS */
+function infoBlock(title,fields){const rows=fields.filter(([,value])=>value!==undefined&&value!==null&&String(value).trim()!=='');if(!rows.length)return'';return `<section class="info-section"><div class="info-title">${title}</div><div class="info-grid">${rows.map(([label,value])=>`<div class="info-field"><label>${escapeHTML(label)}</label><span>${escapeHTML(value)}</span></div>`).join('')}</div></section>`}
+function renderStudents(){const query=($('#studentSearch')?.value||'').trim().toLocaleLowerCase('pt-BR');const filtered=students.filter(student=>[student.nome,student.escola,student.resp_nome,student.serie].some(value=>String(value||'').toLocaleLowerCase('pt-BR').includes(query)));const c=counts();$('#studentTotal').textContent=c.total;$('#studentPaid').textContent=c.paid;$('#studentPending').textContent=c.pending;$('#studentLate').textContent=c.late;const list=$('#studentList');$('#studentEmpty').classList.toggle('hidden',filtered.length>0);list.innerHTML=filtered.map(student=>{const status=paymentStatus(student);const initials=(student.nome||'?').trim().split(/\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase();const photo=validPhoto(student.foto);return `<article class="student-card ${status}" data-card="${escapeHTML(student.id)}"><button type="button" class="student-head" data-action="toggle-student" data-id="${escapeHTML(student.id)}"><div class="avatar">${photo?`<img src="${photo}" alt="Foto de ${escapeHTML(student.nome)}">`:escapeHTML(initials)}</div><div class="student-main"><div class="student-name">${escapeHTML(student.nome||'Sem nome')}</div><div class="student-sub">🏫 ${escapeHTML(student.escola||'Escola não informada')} · ${escapeHTML(student.serie||'Série não informada')}</div><span class="status-tag ${status}">${statusLabel(status)}</span></div><span class="chevron">⌄</span></button><div class="student-body">
+      ${infoBlock('👧 Dados do aluno',[['Apelido',student.apelido],['Nascimento',student.nascimento],['Idade',student.idade?student.idade+' anos':''],['Professora',student.professora],['Período',student.periodo]])}
+      ${infoBlock('📍 Embarque',[['Rua',student.emb_rua],['Número',student.emb_numero],['Bairro',student.emb_bairro],['Referência',student.emb_ref]])}
+      ${infoBlock('📍 Desembarque',[['Rua',student.des_rua],['Número',student.des_numero],['Bairro',student.des_bairro],['Referência',student.des_ref]])}
+      ${infoBlock('👨‍👩‍👧 Responsável',[['Nome',student.resp_nome],['CPF',student.resp_cpf],['Telefone principal',student.resp_tel1],['Telefone secundário',student.resp_tel2]])}
+      ${infoBlock('🛡️ Autorizado a receber',[['Nome',student.aut_nome],['Telefone',student.aut_tel]])}
+      ${infoBlock('🚨 Emergência',[['Nome',student.emer_nome],['Parentesco',student.emer_parentesco],['Telefone',student.emer_tel]])}
+      ${infoBlock('📝 Observações',[['Informações',student.observacoes]])}
+      ${infoBlock('🚌 Transporte',[['Início',student.data_inicio],['Tipo',student.tipo_transporte],['Dia do pagamento',student.dia_pagamento],['Irmãos',student.irmaos],['Mensalidade',student.valor_mensalidade?money(student.valor_mensalidade):'']])}
+      <div class="card-actions">${student.resp_tel1?`<a class="btn btn-blue btn-sm" href="tel:${String(student.resp_tel1).replace(/[^\d+]/g,'')}">📞 Ligar</a>`:''}<button class="btn btn-light btn-sm" data-action="print-student" data-id="${escapeHTML(student.id)}">🖨️ Imprimir ficha</button><button class="btn btn-primary btn-sm" data-action="edit-student" data-id="${escapeHTML(student.id)}">✏️ Editar</button><button class="btn btn-red btn-sm" data-action="delete-student" data-id="${escapeHTML(student.id)}">🗑️ Excluir</button></div>
+    </div></article>`}).join('')}
+
+/* FINANCEIRO */
+function renderFinance(){let currentDue=0,lateDue=0,received=0,debtors=0;const month=currentMonth();const debtorsList=[];students.forEach(student=>{const value=Number(student.valor_mensalidade)||0;const open=openMonths(student);if(open.length){debtors++;debtorsList.push({student,open});open.forEach(key=>{if(key<month)lateDue+=value;else currentDue+=value})}if((student.pagamentos||{})[month])received+=value});$('#finCurrent').textContent=money(currentDue);$('#finLate').textContent=money(lateDue);$('#finDebtors').textContent=debtors;$('#finReceived').textContent=money(received);const list=$('#financeList');$('#financeEmpty').classList.toggle('hidden',debtorsList.length>0);list.innerHTML=debtorsList.map(({student,open})=>{const status=open.some(key=>key<month)?'atrasado':'pendente';const phone=String(student.resp_tel1||'').replace(/\D/g,'');const tel=phone?(phone.startsWith('55')?phone:'55'+phone):'';const pix=localStorage.getItem(STORAGE.pix)||'';const openText=open.map(monthName).join(', ');const message=`Olá, ${student.resp_nome||'responsável'}! Tudo bem? 😊\n\nPassando para lembrar das mensalidades do transporte escolar de ${student.nome}, referentes a: ${openText}.\n\n💰 Valor por mês: ${money(student.valor_mensalidade)}\n${pix?'🔑 Chave Pix: '+pix+'\n':''}\nQualquer dúvida, estou à disposição. Obrigado! 🚐💙`;const wa=tel?`https://wa.me/${tel}?text=${encodeURIComponent(message)}`:'';return `<article class="finance-card" data-finance-card="${escapeHTML(student.id)}"><div class="finance-head" data-action="toggle-finance" data-id="${escapeHTML(student.id)}"><div class="avatar">${escapeHTML((student.nome||'?').trim().split(/\s+/).slice(0,2).map(p=>p[0]||'').join('').toUpperCase())}</div><div class="student-main"><strong>${escapeHTML(student.nome||'Sem nome')}</strong><small>${money(student.valor_mensalidade)} por mês · Responsável: ${escapeHTML(student.resp_nome||'não informado')} · ${open.length} mês(es) em aberto</small><span class="status-tag ${status}">${statusLabel(status)}</span></div><span class="chevron">⌄</span></div><div class="finance-body"><div class="info-title">📅 Mensalidades em aberto</div>${open.map(key=>`<div class="payment-row"><div><strong>${escapeHTML(monthName(key))}</strong><small>${money(student.valor_mensalidade)} · Não pago</small></div><div class="payment-actions"><button class="btn btn-green btn-sm" data-action="mark-paid" data-id="${escapeHTML(student.id)}" data-month="${key}">✓ Marcar pago</button></div></div>`).join('')}<div class="card-actions">${wa?`<a class="btn btn-green btn-sm" href="${wa}" target="_blank" rel="noopener">💬 Cobrar no WhatsApp</a>`:''}${student.resp_tel1?`<a class="btn btn-blue btn-sm" href="tel:${String(student.resp_tel1).replace(/[^\d+]/g,'')}">📞 Ligar</a>`:''}<button class="btn btn-light btn-sm" data-action="payment-history" data-id="${escapeHTML(student.id)}">Ver histórico de pagamentos</button></div><div class="payment-history hidden" id="history-${escapeHTML(student.id)}"></div></div></article>`}).join('')}
+function markPaid(id,month){const student=students.find(item=>item.id===id);if(!student)return;student.pagamentos=student.pagamentos||{};student.pagamentos[month]=new Date().toLocaleDateString('pt-BR');if(saveStudents()){renderAll();notify('Pagamento registrado com sucesso!')}}
+function togglePaymentHistory(id){const student=students.find(item=>item.id===id);const box=$('#history-'+CSS.escape(id));if(!student||!box)return;box.classList.toggle('hidden');if(box.classList.contains('hidden'))return;const months=monthsFor(student).reverse();box.innerHTML='<div class="info-title" style="margin-top:14px">Histórico de pagamentos</div>'+(months.length?months.map(key=>{const paid=(student.pagamentos||{})[key];return `<div class="payment-row ${paid?'paid':''}"><div><strong>${escapeHTML(monthName(key))}</strong><small>${paid?'Pago em '+escapeHTML(paid):'Em aberto'}</small></div>${paid?`<button class="btn btn-red btn-sm" data-action="undo-payment" data-id="${escapeHTML(id)}" data-month="${key}">Desfazer</button>`:''}</div>`}).join(''):'<small>Não há meses no histórico.</small>')}
+function undoPayment(id,month){const student=students.find(item=>item.id===id);if(!student||!student.pagamentos)return;delete student.pagamentos[month];if(saveStudents()){renderAll();notify('Registro de pagamento desfeito.')}}
+
+/* IMPORTAÇÃO E CONFERÊNCIA DE COMPROVANTES */
+function fillReceiptStudents(){const select=$('#receiptStudent');const previous=select.value;select.innerHTML='<option value="">Selecione o aluno...</option>'+students.slice().sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR')).map(s=>`<option value="${escapeHTML(s.id)}">${escapeHTML(s.nome||'Aluno sem nome')} · ${escapeHTML(s.resp_nome||'Responsável não informado')}</option>`).join('');if(students.some(s=>s.id===previous))select.value=previous}
+function receiptCheck(r){const student=students.find(s=>s.id===r.studentId);if(!student)return 'Aluno não encontrado ou cadastro removido.';const due=Number(student.valor_mensalidade)||0;const paid=(student.pagamentos||{})[r.month];if(paid)return 'Esta mensalidade já consta como paga.';if(Number(r.amount)!==due)return `Valor diferente da mensalidade cadastrada (${money(due)}).`;const duplicate=receipts.some(x=>x.id!==r.id&&x.status!=='rejected'&&x.studentId===r.studentId&&x.month===r.month);if(duplicate)return 'Já existe outro comprovante para este aluno e mês.';return 'Dados compatíveis com a mensalidade em aberto. Confira o comprovante original antes de aprovar.'}
+function renderReceipts(){fillReceiptStudents();const list=$('#receiptList');if(!list)return;const pending=receipts.filter(r=>r.status==='pending').length;$('#receiptSummary').textContent=`${receipts.length} arquivo(s) · ${pending} aguardando conferência · ${receipts.filter(r=>r.status==='approved').length} aprovado(s)`;$('#receiptEmpty').classList.toggle('hidden',receipts.length>0);list.innerHTML=receipts.slice().reverse().map(r=>{const student=students.find(s=>s.id===r.studentId);const status=r.status==='approved'?'approved':r.status==='rejected'?'rejected':'';const label=r.status==='approved'?'Aprovado':r.status==='rejected'?'Rejeitado':'Aguardando conferência';const check=receiptCheck(r);return `<article class="receipt-item"><div class="receipt-top"><div><strong>${escapeHTML(student?.nome||'Aluno não encontrado')}</strong><div class="receipt-meta">${escapeHTML(monthName(r.month))} · ${escapeHTML(r.paymentDate)} · ${money(r.amount)}</div><div class="receipt-meta">${escapeHTML(r.fileName||'Comprovante')}</div></div><span class="receipt-status ${status}">${label}</span></div><div class="receipt-note">${escapeHTML(check)}${r.transaction?'<br>Transação: '+escapeHTML(r.transaction):''}${r.notes?'<br>Observação: '+escapeHTML(r.notes):''}</div><div class="receipt-actions"><button class="btn btn-blue btn-sm" data-action="open-receipt" data-id="${escapeHTML(r.id)}">👁 Visualizar arquivo</button>${r.status==='pending'?`<button class="btn btn-green btn-sm" data-action="approve-receipt" data-id="${escapeHTML(r.id)}">✓ Aprovar e dar baixa</button><button class="btn btn-red btn-sm" data-action="reject-receipt" data-id="${escapeHTML(r.id)}">Rejeitar</button>`:''}<button class="btn btn-light btn-sm" data-action="delete-receipt" data-id="${escapeHTML(r.id)}">Excluir registro</button></div></article>`}).join('')}
+async function importReceipt(event){event.preventDefault();const file=$('#receiptFile').files[0];if(!file)return notify('Selecione o arquivo do comprovante.');if(!(/\.(pdf|jpg|jpeg|png|webp)$/i.test(file.name))||file.size>12*1024*1024)return notify('Use PDF, JPG, PNG ou WEBP de até 12 MB.');const studentId=$('#receiptStudent').value;const month=$('#receiptMonth').value;const amount=Number($('#receiptAmount').value);const paymentDate=$('#receiptDate').value;if(!students.some(s=>s.id===studentId)||!month||!paymentDate||!Number.isFinite(amount)||amount<=0)return notify('Preencha aluno, mês, valor e data corretamente.');const id='rec_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);const receipt={id,studentId,month,amount,paymentDate,transaction:$('#receiptTransaction').value.trim(),notes:$('#receiptNotes').value.trim(),fileName:file.name,fileType:file.type||'application/octet-stream',status:'pending',createdAt:new Date().toISOString()};try{await saveReceiptFile(id,file);receipts.push(receipt);if(saveReceipts()){$('#receiptForm').reset();renderReceipts();notify('Comprovante importado e aguardando conferência.')}}catch(error){notify('Não foi possível guardar o arquivo neste navegador. Tente outro navegador ou libere espaço.');console.error(error)}}
+async function openReceipt(id){const receipt=receipts.find(r=>r.id===id);if(!receipt)return;try{const file=await getReceiptFile(id);if(!file)return notify('Arquivo não encontrado neste aparelho.');const url=URL.createObjectURL(file);const tab=window.open(url,'_blank','noopener');if(!tab)notify('Permita abrir nova aba para visualizar o comprovante.');setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(error){notify('Não foi possível abrir o arquivo.')}}
+function approveReceipt(id){const r=receipts.find(x=>x.id===id);if(!r||r.status!=='pending')return;const warning=receiptCheck(r);if(warning!=='Dados compatíveis com a mensalidade em aberto. Confira o comprovante original antes de aprovar.'){notify('Não foi possível aprovar: '+warning);return}if(!confirm(`Confirma que verificou o comprovante original e recebeu ${money(r.amount)} de ${students.find(s=>s.id===r.studentId)?.nome} referente a ${monthName(r.month)}?`))return;const student=students.find(s=>s.id===r.studentId);student.pagamentos=student.pagamentos||{};student.pagamentos[r.month]=new Date(r.paymentDate+'T12:00:00').toLocaleDateString('pt-BR');r.status='approved';r.approvedAt=new Date().toISOString();if(saveStudents()&&saveReceipts()){renderAll();renderReceipts();notify('Pagamento aprovado e mensalidade baixada.')}}
+function rejectReceipt(id){const r=receipts.find(x=>x.id===id);if(!r||r.status!=='pending')return;if(!confirm('Rejeitar este comprovante? O arquivo será mantido no histórico.'))return;r.status='rejected';r.rejectedAt=new Date().toISOString();if(saveReceipts()){renderReceipts();notify('Comprovante rejeitado.')}}
+async function removeReceipt(id){const r=receipts.find(x=>x.id===id);if(!r||!confirm('Excluir definitivamente este registro e o arquivo guardado neste aparelho?'))return;receipts=receipts.filter(x=>x.id!==id);if(saveReceipts()){await deleteReceiptFile(id);renderReceipts();notify('Registro excluído.')}}
+
+/* MODAL / FOTO / CADASTRO */
+function validPhoto(value){return typeof value==='string'&&value.startsWith('data:image/')&&value.length<1500000?value:''}
+function updatePhotoPreview(){const photo=validPhoto(currentPhoto);$('#photoPreview').innerHTML=photo?`<img src="${photo}" alt="Foto do aluno">`:'📷'}
+function openStudentModal(id=null){editingId=id;currentPhoto='';const form=$('#studentForm');form.reset();$('#modalTitle').textContent=id?'Editar cadastro do aluno':'Cadastro do aluno';const student=id?students.find(item=>item.id===id):null;if(student){Object.entries(student).forEach(([key,value])=>{const field=form.elements.namedItem(key);if(field&&typeof value!=='object')field.value=value??''});currentPhoto=validPhoto(student.foto)}else{const standard=Number(localStorage.getItem(STORAGE.value)||0);if(standard)form.elements.namedItem('valor_mensalidade').value=standard.toFixed(2)}updatePhotoPreview();$('#studentModal').classList.add('active');document.body.style.overflow='hidden';setTimeout(()=>form.elements.namedItem('nome').focus(),80)}
+function closeStudentModal(){$('#studentModal').classList.remove('active');document.body.style.overflow='';editingId=null;currentPhoto=''}
+function saveStudent(event){event.preventDefault();const form=event.currentTarget;const formData=new FormData(form);const data={};formData.forEach((value,key)=>{data[key]=String(value).trim()});data.id=editingId||makeId();data.foto=currentPhoto;const old=editingId?students.find(item=>item.id===editingId):null;data.pagamentos=old?.pagamentos||{};if(editingId){const index=students.findIndex(item=>item.id===editingId);if(index>=0)students[index]={...students[index],...data}}else{students.push(data)}if(saveStudents()){closeStudentModal();renderAll();showView('alunos');notify(editingId?'Cadastro atualizado!':'Aluno cadastrado com sucesso!')}}
+function deleteStudent(id){const student=students.find(item=>item.id===id);if(!student)return;if(!confirm(`Excluir o cadastro de ${student.nome||'este aluno'}? Esta ação não pode ser desfeita.`))return;students=students.filter(item=>item.id!==id);if(saveStudents()){renderAll();notify('Cadastro excluído.')}}
+function handlePhoto(file){if(!file)return;if(!file.type.startsWith('image/')){notify('Selecione um arquivo de imagem.');return}if(file.size>10*1024*1024){notify('A imagem deve ter até 10 MB.');return}const reader=new FileReader();reader.onload=()=>{const image=new Image();image.onload=()=>{const max=650;const scale=Math.min(1,max/Math.max(image.width,image.height));const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);currentPhoto=canvas.toDataURL('image/jpeg',.78);updatePhotoPreview()};image.onerror=()=>notify('Não foi possível abrir a imagem.');image.src=reader.result};reader.readAsDataURL(file)}
+
+/* IMPRESSÃO DA FICHA */
+function printStudent(id){const student=students.find(item=>item.id===id);if(!student)return;const section=(title,fields)=>{const entries=fields.filter(([,value])=>value);return entries.length?`<h2>${title}</h2><div class="print-grid">${entries.map(([label,value])=>`<p><b>${escapeHTML(label)}:</b> ${escapeHTML(value)}</p>`).join('')}</div>`:''};$('#printArea').innerHTML=`<style>#printArea{font-family:Arial,sans-serif;color:#172b4d;font-size:12px}#printArea h1{font-size:24px;color:#073778}#printArea .print-head{text-align:center;border-bottom:4px solid #ffca05;padding-bottom:12px;margin-bottom:16px}#printArea h2{background:#073778;color:#fff;padding:7px 9px;border-radius:5px;font-size:13px;margin:15px 0 7px}#printArea .print-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px}#printArea p{margin:2px 0}#printArea .sign{text-align:center;margin-top:45px;padding-top:10px}</style><div class="print-head"><h1>${escapeHTML(getCompany())}</h1><b>TRANSPORTE ESCOLAR · FICHA DO ALUNO</b><p>Emitido em ${new Date().toLocaleString('pt-BR')}</p></div>${section('👧 Dados do aluno',[['Nome',student.nome],['Apelido',student.apelido],['Nascimento',student.nascimento],['Idade',student.idade],['Escola',student.escola],['Professora',student.professora],['Série',student.serie],['Período',student.periodo]])}${section('📍 Embarque',[['Rua',student.emb_rua],['Número',student.emb_numero],['Bairro',student.emb_bairro],['Referência',student.emb_ref]])}${section('📍 Desembarque',[['Rua',student.des_rua],['Número',student.des_numero],['Bairro',student.des_bairro],['Referência',student.des_ref]])}${section('👨‍👩‍👧 Responsável',[['Nome',student.resp_nome],['CPF',student.resp_cpf],['Telefone',student.resp_tel1],['Telefone secundário',student.resp_tel2]])}${section('🛡️ Autorizado a receber',[['Nome',student.aut_nome],['Telefone',student.aut_tel]])}${section('🚨 Emergência',[['Nome',student.emer_nome],['Parentesco',student.emer_parentesco],['Telefone',student.emer_tel]])}${section('🚌 Transporte',[['Início',student.data_inicio],['Tipo',student.tipo_transporte],['Dia do pagamento',student.dia_pagamento],['Irmãos',student.irmaos],['Mensalidade',student.valor_mensalidade?money(student.valor_mensalidade):'']])}${section('📝 Observações',[['Informações',student.observacoes]])}<div class="sign">________________________________________<br>Assinatura do responsável</div>`;window.print()}
+
+/* CONFIGURAÇÕES / BACKUP */
+function loadConfig(){$('#cfgCompany').value=getCompany();$('#cfgValue').value=localStorage.getItem(STORAGE.value)||'';$('#cfgPix').value=localStorage.getItem(STORAGE.pix)||''}
+function saveCompany(){const name=$('#cfgCompany').value.trim();if(!name){notify('Informe o nome da empresa.');return}localStorage.setItem(STORAGE.company,name);refreshBrand();notify('Nome da empresa atualizado.')}
+function saveValue(){const value=Number($('#cfgValue').value);if(!Number.isFinite(value)||value<0){notify('Informe um valor válido.');return}localStorage.setItem(STORAGE.value,String(value));notify('Mensalidade padrão salva.')}
+function savePix(){localStorage.setItem(STORAGE.pix,$('#cfgPix').value.trim());notify('Chave Pix salva.')}
+function changePin(){const current=$('#cfgPinCurrent').value.trim();const next=$('#cfgPinNew').value.trim();if(current!==getPin()){notify('O PIN atual está incorreto.');return}if(!/^\d{4}$/.test(next)){notify('O novo PIN deve conter quatro números.');return}localStorage.setItem(STORAGE.pin,next);$('#cfgPinCurrent').value='';$('#cfgPinNew').value='';notify('PIN alterado com sucesso.')}
+function exportBackup(){const payload={app:'Tia Pauly Transporte Escolar',versao:'4.0',exportado_em:new Date().toISOString(),alunos:students,comprovantes:receipts,config:{empresa:getCompany(),valor_mensalidade:localStorage.getItem(STORAGE.value)||'0',pix:localStorage.getItem(STORAGE.pix)||''}};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='transporte-escolar-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Backup exportado. Guarde o arquivo em local seguro.')}
+function importBackup(){const file=$('#importFile').files[0];if(!file){notify('Escolha um arquivo JSON primeiro.');return}const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);const array=Array.isArray(data)?data:data.alunos;if(!Array.isArray(array))throw new Error('Formato inválido');if(!confirm(`Importar ${array.length} aluno(s)? Os dados atuais serão substituídos.`))return;students=array.map(item=>({...item,id:item.id||makeId(),pagamentos:item.pagamentos||{},foto:validPhoto(item.foto)}));if(Array.isArray(data.comprovantes))receipts=data.comprovantes;if(data.config){if(data.config.empresa)localStorage.setItem(STORAGE.company,data.config.empresa);if(data.config.valor_mensalidade!==undefined)localStorage.setItem(STORAGE.value,data.config.valor_mensalidade);if(data.config.pix!==undefined)localStorage.setItem(STORAGE.pix,data.config.pix)}if(saveStudents()){loadConfig();renderAll();notify('Backup importado com sucesso.')}}catch(error){notify('Arquivo inválido ou incompatível.')}finally{$('#importFile').value=''}};reader.readAsText(file)}
+function deleteAll(){if(!confirm('Tem certeza que deseja apagar todos os alunos e configurações?'))return;if(!confirm('Confirmação final: esta ação não pode ser desfeita.'))return;students=[];Object.values(STORAGE).forEach(key=>localStorage.removeItem(key));saveStudents();loadConfig();renderAll();notify('Dados apagados deste aparelho.')}
+
+/* EVENTOS */
+document.addEventListener('click',event=>{
+  const viewButton=event.target.closest('[data-view]');if(viewButton){showView(viewButton.dataset.view);return}
+  const action=event.target.closest('[data-action]');if(action){const {action:kind,id,month}=action.dataset;switch(kind){case'new-student':openStudentModal();break;case'toggle-student':{const card=action.closest('.student-card');card?.classList.toggle('open');break}case'toggle-finance':{const card=action.closest('.finance-card');card?.classList.toggle('open');break}case'edit-student':openStudentModal(id);break;case'delete-student':deleteStudent(id);break;case'print-student':printStudent(id);break;case'mark-paid':markPaid(id,month);break;case'undo-payment':if(confirm('Desfazer este registro de pagamento?'))undoPayment(id,month);break;case'payment-history':togglePaymentHistory(id);break;case'open-receipt':openReceipt(id);break;case'approve-receipt':approveReceipt(id);break;case'reject-receipt':rejectReceipt(id);break;case'delete-receipt':removeReceipt(id);break}return}
+});
+$('#menuToggle').addEventListener('click',openSidebar);$('#sidebarOverlay').addEventListener('click',closeSidebar);$('#sideLock').addEventListener('click',lockApp);$('#topNewStudent').addEventListener('click',()=>openStudentModal());
+$('#closeModal').addEventListener('click',closeStudentModal);$('#cancelModal').addEventListener('click',closeStudentModal);$('#studentModal').addEventListener('click',event=>{if(event.target===$('#studentModal'))closeStudentModal()});$('#studentForm').addEventListener('submit',saveStudent);
+$('#studentSearch').addEventListener('input',renderStudents);
+$('#receiptForm').addEventListener('submit',importReceipt);
+$('#refreshReceipts').addEventListener('click',renderReceipts);$('#birthDate').addEventListener('change',()=>{$('#studentAge').value=ageFromDate($('#birthDate').value)});
+$('#photoInput').addEventListener('change',event=>{handlePhoto(event.target.files[0]);event.target.value=''});$('#removePhoto').addEventListener('click',()=>{currentPhoto='';updatePhotoPreview()});
+$('#saveCompany').addEventListener('click',saveCompany);$('#saveValue').addEventListener('click',saveValue);$('#savePix').addEventListener('click',savePix);$('#exportBackup').addEventListener('click',exportBackup);$('#importBackup').addEventListener('click',importBackup);$('#deleteAll').addEventListener('click',deleteAll);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeSidebar();if($('#studentModal').classList.contains('active'))closeStudentModal()}});
+window.addEventListener('resize',()=>{if(!window.matchMedia('(max-width:760px)').matches)closeSidebar()});
+refreshBrand();$('#todayLabel').textContent=today().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+
+/* PORTAL DE PRÉ-CADASTRO — Supabase */
+let preSupabase=null;
+let preAdminSession=null;
+/* Preencha estes dois campos antes de publicar o HTML para que o formulário público funcione em outros celulares. */
+const PRE_PUBLIC_CONFIG={url:'https://jylwlsqkiqksuookuxnr.supabase.co',key:'sb_publishable_6H4eArX67cg7-fiuZ1NqVw_1PeOmQEx'};
+const PRE_CFG='tia_pauly_supabase_config';
+const ADMIN_EMAIL='adenilsonnil@yahoo.com.br'; // Trocar pelo e-mail definitivo da cliente na entrega.
+function getPreCfg(){try{const saved=JSON.parse(localStorage.getItem(PRE_CFG)||'{}');return {url:saved.url||PRE_PUBLIC_CONFIG.url,key:saved.key||PRE_PUBLIC_CONFIG.key}}catch{return PRE_PUBLIC_CONFIG}}
+function setPreStatus(message){const el=$('#preConnectionStatus');if(el)el.textContent=message}
+function ensureSupabaseLibrary(){return new Promise((resolve,reject)=>{if(window.supabase?.createClient)return resolve();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=()=>window.supabase?.createClient?resolve():reject(new Error('Biblioteca Supabase indisponível'));s.onerror=()=>reject(new Error('Não foi possível carregar a biblioteca Supabase.'));document.head.appendChild(s)})}
+async function getPreClient(){const cfg=getPreCfg();if(!cfg.url||!cfg.key||cfg.url.startsWith('COLE_AQUI'))throw new Error('O responsável técnico precisa configurar a URL e a chave pública do Supabase no HTML publicado.');await ensureSupabaseLibrary();if(!preSupabase)preSupabase=window.supabase.createClient(cfg.url,cfg.key);return preSupabase}
+function savePreConfig(){const url=$('#preSupabaseUrl').value.trim().replace(/\/$/,'');const key=$('#preSupabaseKey').value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key){notify('Informe uma URL válida e a chave pública do Supabase.');return}localStorage.setItem(PRE_CFG,JSON.stringify({url,key}));preSupabase=null;setPreStatus('Configuração salva neste navegador. Nunca use a chave service_role.');notify('Conexão configurada.')}
+async function syncStudentsFromCloud(){const c=await getPreClient();const {data:{session}}=await c.auth.getSession();if(!session)throw new Error('Entre como administradora para sincronizar.');const {data,error}=await c.from('app_data').select('payload').eq('user_id',session.user.id).maybeSingle();if(error)throw error;const remote=data?.payload?.alunos;if(Array.isArray(remote)){const merged=new Map();remote.forEach(item=>{if(item?.id)merged.set(item.id,item)});students.forEach(item=>{if(item?.id&&!merged.has(item.id))merged.set(item.id,item)});students=[...merged.values()];saveStudents();await syncStudentsToCloud();renderAll();notify('Alunos sincronizados com o Supabase.')}else{await syncStudentsToCloud();notify('Cadastro local enviado ao Supabase pela primeira vez.')}} 
+async function syncStudentsToCloud(){const c=await getPreClient();const {data:{session}}=await c.auth.getSession();if(!session)throw new Error('Entre como administradora para sincronizar.');const {data,error:readError}=await c.from('app_data').select('payload').eq('user_id',session.user.id).maybeSingle();if(readError)throw readError;const payload={...(data?.payload||{}),alunos:students};const {error}=await c.from('app_data').upsert({user_id:session.user.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error}
+async function loginPreAdmin(){const c=await getPreClient();const {data:{session}}=await c.auth.getSession();if(!session||session.user?.email?.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){notify('Entre pelo acesso principal do TIA PAULY.');return}preAdminSession=session;$('#preAdminStatus').textContent='Administradora autenticada: '+session.user.email;setPreStatus('Conectado ao Supabase com sessão autenticada.');await loadPreRegistrations();}
+async function logoutPreAdmin(){await lockApp();$('#preAdminStatus').textContent='Entre com a conta administradora para consultar as fichas.';$('#preRegistrationList').innerHTML='<div class="empty"><strong>Sessão encerrada</strong></div>';notify('Sessão encerrada.')}
+function getPublicFormUrl(code=''){const url=new URL(window.location.href);url.search='';url.hash='';url.searchParams.set('cadastro','1');if(code)url.searchParams.set('convite',code);return url.toString()}
+async function copyText(text){try{await navigator.clipboard.writeText(text);notify('Link copiado. Envie pelo WhatsApp.')}catch{prompt('Copie o link abaixo:',text)}}
+function loadPreAdminView(){const cfg=getPreCfg();$('#preSupabaseUrl').value=cfg.url||'';$('#preSupabaseKey').value=cfg.key||'';if(cfg.url&&cfg.key)setPreStatus('Projeto conectado. A sessão administrativa controla o acesso às solicitações.');const email=preAdminSession?.user?.email||'';$('#preAdminStatus').textContent=email?'Administradora autenticada: '+email:'Entre com a conta administradora para consultar as fichas.';}
+async function loadPreRegistrations(){try{const c=await getPreClient();const {data:{session}}=await c.auth.getSession();if(!session){$('#preRegistrationList').innerHTML='<div class="empty"><strong>Entre como administradora</strong><p>O acesso às fichas exige autenticação.</p></div>';return}preAdminSession=session;const {data,error}=await c.from('pre_cadastros').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;renderPreRegistrations(data||[])}catch(e){$('#preRegistrationList').innerHTML=`<div class="empty"><strong>Não foi possível carregar</strong><p>${escapeHTML(e.message||'Verifique a tabela e as políticas do Supabase.')}</p></div>`}}
+function renderPreRegistrations(rows){const box=$('#preRegistrationList');if(!rows.length){box.innerHTML='<div class="empty"><div class="empty-icon">📝</div><strong>Nenhuma solicitação recebida</strong><p>Quando uma família enviar a ficha, ela aparecerá aqui.</p></div>';return}box.innerHTML='<div class="pre-table-wrap"><table class="pre-table"><thead><tr><th>Aluno</th><th>Responsável</th><th>Recebido</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+rows.map(r=>{const d=r.payload||{};const status=r.status||'pending';return `<tr><td><strong>${escapeHTML(d.nome||'Sem nome')}</strong><br><small>${escapeHTML(d.escola||'')}</small></td><td>${escapeHTML(d.resp_nome||'')}<br><small>${escapeHTML(d.resp_tel1||'')}</small></td><td>${r.created_at?new Date(r.created_at).toLocaleString('pt-BR'):''}<br><small>${escapeHTML(r.invite_code||'Link geral')}</small></td><td><span class="pre-status ${status}">${status==='approved'?'Aprovado':status==='rejected'?'Rejeitado':'Pendente'}</span></td><td><div class="receipt-actions"><button class="btn btn-blue btn-sm" data-action="view-pre" data-id="${escapeHTML(r.id)}">Ver ficha</button>${status==='pending'?`<button class="btn btn-green btn-sm" data-action="approve-pre" data-id="${escapeHTML(r.id)}">Aprovar</button><button class="btn btn-red btn-sm" data-action="reject-pre" data-id="${escapeHTML(r.id)}">Rejeitar</button>`:''}</div></td></tr>`}).join('')+'</tbody></table></div>';window._preRows=rows}
+function showPreDetails(id){const r=(window._preRows||[]).find(x=>String(x.id)===String(id));if(!r)return;const d=r.payload||{};const lines=Object.entries(d).filter(([k,v])=>k!=='consentimento'&&v!==''&&v!==null&&v!==undefined).map(([k,v])=>k+': '+v).join('\n');alert('Ficha de pré-cadastro\n\n'+lines+'\n\nCódigo: '+(r.invite_code||'Link geral'))}
+async function updatePreStatus(id,status){const row=(window._preRows||[]).find(x=>String(x.id)===String(id));if(!row)return;const d=row.payload||{};if(status==='approved'){const duplicate=students.find(s=>String(s.nome||'').trim().toLocaleLowerCase('pt-BR')===String(d.nome||'').trim().toLocaleLowerCase('pt-BR')&&String(s.resp_tel1||'').replace(/\D/g,'')===String(d.resp_tel1||'').replace(/\D/g,''));if(duplicate){notify('Possível aluno duplicado. Confira o cadastro existente antes de aprovar.');return}if(!confirm('Aprovar o pré-cadastro de '+(d.nome||'aluno')+' e incluí-lo na lista deste aparelho?'))return;const newStudent={...d,id:makeId(),foto:'',pagamentos:{}};students.push(newStudent);if(!saveStudents())return;try{await syncStudentsToCloud();const c=await getPreClient();const {error}=await c.from('pre_cadastros').update({status:'approved',reviewed_at:new Date().toISOString()}).eq('id',id);if(error)throw error;renderAll();await loadPreRegistrations();notify('Pré-cadastro aprovado e adicionado a este aparelho.')}catch(e){students=students.filter(s=>s.id!==newStudent.id);saveStudents();notify('Não foi possível concluir no servidor: '+e.message)}}else{if(!confirm('Rejeitar esta solicitação?'))return;try{const c=await getPreClient();const {error}=await c.from('pre_cadastros').update({status:'rejected',reviewed_at:new Date().toISOString()}).eq('id',id);if(error)throw error;await loadPreRegistrations();notify('Solicitação rejeitada.')}catch(e){notify('Erro ao atualizar: '+e.message)}}}
+async function submitPublicRegistration(event){
+  event.preventDefault();
+  const form=event.currentTarget;
+  const submitButton=form.querySelector('button[type=submit]');
+  const fd=new FormData(form);
+  const payload={};
+  fd.forEach((v,k)=>{if(k!=='consentimento')payload[k]=String(v).trim()});
+  if(!fd.get('consentimento'))return notify('É necessário autorizar o envio dos dados.');
+  if(submitButton.disabled)return;
+  submitButton.disabled=true;
+  submitButton.textContent='Enviando...';
+  try{
+    const c=await getPreClient();
+    const invite=new URLSearchParams(location.search).get('convite')||null;
+    const {error}=await c.from('pre_cadastros').insert({payload,status:'pending',invite_code:invite});
+    if(error)throw error;
+    const protocol='TP-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
+    $('#publicSuccessName').textContent='Aluno(a): '+(payload.nome||'');
+    $('#publicSuccessProtocol').textContent=protocol;
+    $('#publicRegistrationForm').classList.add('hidden');
+    $('#publicRegistrationSuccess').classList.remove('hidden');
+    $('#publicSubmitStatus').textContent='Pré-cadastro recebido.';
+    window._publicConfirmationText='Olá! Enviei o pré-cadastro de '+(payload.nome||'meu filho(a)')+' para o transporte escolar Tia Pauly. Protocolo: '+protocol+'. Aguardo a análise da administração. Obrigado(a)!';
+    notify('Pré-cadastro enviado com sucesso.');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }catch(e){
+    notify('Não foi possível enviar: '+(e.message||'verifique sua conexão.'));
+    $('#publicSubmitStatus').textContent='Não foi possível enviar a ficha. Confira sua conexão e tente novamente.';
+    submitButton.disabled=false;
+    submitButton.textContent='Enviar pré-cadastro';
+  }
+}
+function initPublicRegistration(){const params=new URLSearchParams(location.search);if(params.get('cadastro')!=='1')return;$('#lockScreen').classList.add('hidden');$('#appRoot').style.display='none';$('#publicRegistration').classList.remove('hidden');document.title='Pré-cadastro | Tia Pauly';$('#publicRegistrationForm').addEventListener('submit',submitPublicRegistration);document.body.style.background='var(--page)'}
+$('#copyPublicConfirmation')?.addEventListener('click',()=>copyText(window._publicConfirmationText||'Pré-cadastro enviado para Tia Pauly.'));
+$('#savePreConfig')?.addEventListener('click',savePreConfig);
+
+$('#adminPreLogout')?.addEventListener('click',logoutPreAdmin);
+$('#configLogout')?.addEventListener('click',lockApp);
+$('#changeAccountPassword')?.addEventListener('click',changeAdminPassword);
+$('#changeAccountEmail')?.addEventListener('click',changeAdminEmail);
+$('#adminLoginForm')?.addEventListener('submit',handleAdminLogin);
+$('#adminForgotPassword')?.addEventListener('click',requestAdminPasswordReset);
+$('#refreshPreRegistrations')?.addEventListener('click',loadPreRegistrations);
+$('#syncStudentsCloud')?.addEventListener('click',async()=>{try{await syncStudentsFromCloud()}catch(e){notify('Falha na sincronização: '+e.message)}});
+$('#copyGeneralLink')?.addEventListener('click',()=>copyText(getPublicFormUrl()));
+$('#openPublicForm')?.addEventListener('click',()=>window.open(getPublicFormUrl(),'_blank','noopener'));
+$('#generateInvite')?.addEventListener('click',()=>{const name=$('#inviteName').value.trim();if(!name)return notify('Informe uma referência para a família.');const code='TP-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();copyText(getPublicFormUrl(code));$('#inviteName').value='';});
+document.addEventListener('click',event=>{const b=event.target.closest('[data-action]');if(!b)return;const id=b.dataset.id;if(b.dataset.action==='view-pre')showPreDetails(id);if(b.dataset.action==='approve-pre')updatePreStatus(id,'approved');if(b.dataset.action==='reject-pre')updatePreStatus(id,'rejected')});
+initPublicRegistration();
+restoreAdminSession();
+
+</script>
+</body>
+</html>
