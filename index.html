@@ -254,7 +254,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
     <form id="adminLoginForm" class="admin-login-form">
       <div class="field" style="text-align:left;margin-bottom:12px">
         <label for="adminLoginEmail">E-mail</label>
-        <input id="adminLoginEmail" name="email" type="email" autocomplete="username" required value="adenilsonnil@yahoo.com.br" placeholder="E-mail da administradora">
+        <input id="adminLoginEmail" name="email" type="email" autocomplete="username" required value="paulianicosta@gmail.com" placeholder="E-mail da administradora">
       </div>
       <div class="field" style="text-align:left;margin-bottom:10px">
         <label for="adminLoginPassword">Senha</label>
@@ -693,7 +693,7 @@ let preAdminSession=null;
 /* Preencha estes dois campos antes de publicar o HTML para que o formulário público funcione em outros celulares. */
 const PRE_PUBLIC_CONFIG={url:'https://jylwlsqkiqksuookuxnr.supabase.co',key:'sb_publishable_6H4eArX67cg7-fiuZ1NqVw_1PeOmQEx'};
 const PRE_CFG='tia_pauly_supabase_config';
-const ADMIN_EMAIL='adenilsonnil@yahoo.com.br'; // Trocar pelo e-mail definitivo da cliente na entrega.
+const ADMIN_EMAIL='paulianicosta@gmail.com'; // Administradora oficial do TIA PAULY.
 function getPreCfg(){try{const saved=JSON.parse(localStorage.getItem(PRE_CFG)||'{}');return {url:saved.url||PRE_PUBLIC_CONFIG.url,key:saved.key||PRE_PUBLIC_CONFIG.key}}catch{return PRE_PUBLIC_CONFIG}}
 function setPreStatus(message){const el=$('#preConnectionStatus');if(el)el.textContent=message}
 function ensureSupabaseLibrary(){return new Promise((resolve,reject)=>{if(window.supabase?.createClient)return resolve();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=()=>window.supabase?.createClient?resolve():reject(new Error('Biblioteca Supabase indisponível'));s.onerror=()=>reject(new Error('Não foi possível carregar a biblioteca Supabase.'));document.head.appendChild(s)})}
