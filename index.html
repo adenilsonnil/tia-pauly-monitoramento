@@ -596,7 +596,10 @@ async function changeAdminEmail(){
   const {data:{session}}=await client.auth.getSession();
   if(!session)throw new Error('Sua sessão expirou. Entre novamente.');
   if(next===session.user.email?.toLowerCase())throw new Error('Este já é o e-mail atual.');
-  const {error}=await client.auth.updateUser({email:next});
+  const {error}=await client.auth.updateUser(
+    {email:next},
+    {emailRedirectTo:'https://adenilsonnil.github.io/tia-pauly-monitoramento/'}
+  );
   if(error)throw error;
   $('#accountNewEmail').value='';
   notify('Solicitação enviada. Confirme a alteração pelo e-mail recebido.');
