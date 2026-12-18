@@ -657,9 +657,23 @@ function renderStudents(){const query=($('#studentSearch')?.value||'').trim().to
 
 /* FINANCEIRO */
 function renderFinance(){let currentDue=0,lateDue=0,received=0,debtors=0;const month=currentMonth();const debtorsList=[];students.forEach(student=>{const value=Number(student.valor_mensalidade)||0;const open=openMonths(student);if(open.length){debtors++;debtorsList.push({student,open});open.forEach(key=>{if(key<month)lateDue+=value;else currentDue+=value})}if((student.pagamentos||{})[month])received+=value});$('#finCurrent').textContent=money(currentDue);$('#finLate').textContent=money(lateDue);$('#finDebtors').textContent=debtors;$('#finReceived').textContent=money(received);const list=$('#financeList');$('#financeEmpty').classList.toggle('hidden',debtorsList.length>0);list.innerHTML=debtorsList.map(({student,open})=>{const status=open.some(key=>key<month)?'atrasado':'pendente';const phone=String(student.resp_tel1||'').replace(/\D/g,'');const tel=phone?(phone.startsWith('55')?phone:'55'+phone):'';const pix=localStorage.getItem(STORAGE.pix)||'';const openText=open.map(monthName).join(', ');const message=`Olá, ${student.resp_nome||'responsável'}! Tudo bem? 😊\n\nPassando para lembrar das mensalidades do transporte escolar de ${student.nome}, referentes a: ${openText}.\n\n💰 Valor por mês: ${money(student.valor_mensalidade)}\n${pix?'🔑 Chave Pix: '+pix+'\n':''}\nQualquer dúvida, estou à disposição. Obrigado! 🚐💙`;const wa=tel?`https://wa.me/${tel}?text=${encodeURIComponent(message)}`:'';return `<article class="finance-card" data-finance-card="${escapeHTML(student.id)}"><div class="finance-head" data-action="toggle-finance" data-id="${escapeHTML(student.id)}"><div class="avatar">${escapeHTML((student.nome||'?').trim().split(/\s+/).slice(0,2).map(p=>p[0]||'').join('').toUpperCase())}</div><div class="student-main"><strong>${escapeHTML(student.nome||'Sem nome')}</strong><small>${money(student.valor_mensalidade)} por mês · Responsável: ${escapeHTML(student.resp_nome||'não informado')} · ${open.length} mês(es) em aberto</small><span class="status-tag ${status}">${statusLabel(status)}</span></div><span class="chevron">⌄</span></div><div class="finance-body"><div class="info-title">📅 Mensalidades em aberto</div>${open.map(key=>`<div class="payment-row"><div><strong>${escapeHTML(monthName(key))}</strong><small>${money(student.valor_mensalidade)} · Não pago</small></div><div class="payment-actions"><button class="btn btn-green btn-sm" data-action="mark-paid" data-id="${escapeHTML(student.id)}" data-month="${key}">✓ Marcar pago</button></div></div>`).join('')}<div class="card-actions">${wa?`<a class="btn btn-green btn-sm" href="${wa}" target="_blank" rel="noopener">💬 Cobrar no WhatsApp</a>`:''}${student.resp_tel1?`<a class="btn btn-blue btn-sm" href="tel:${String(student.resp_tel1).replace(/[^\d+]/g,'')}">📞 Ligar</a>`:''}<button class="btn btn-light btn-sm" data-action="payment-history" data-id="${escapeHTML(student.id)}">Ver histórico de pagamentos</button></div><div class="payment-history hidden" id="history-${escapeHTML(student.id)}"></div></div></article>`}).join('')}
-function markPaid(id,month){const student=students.find(item=>item.id===id);if(!student)return;student.pagamentos=student.pagamentos||{};student.pagamentos[month]=new Date().toLocaleDateString('pt-BR');if(saveStudents()){renderAll();notify('Pagamento registrado com sucesso!')}}
+async function markPaid(id,month){
+ const student=students.find(item=>item.id===id);if(!student)return;
+ const previous={...(student.pagamentos||{})};
+ student.pagamentos=student.pagamentos||{};
+ student.pagamentos[month]=new Date().toLocaleDateString('pt-BR');
+ if(!saveStudents())return;
+ try{await syncStudentsToCloud();renderAll();notify('Pagamento registrado e sincronizado.')}
+ catch(error){student.pagamentos=previous;saveStudents();renderAll();notify('Falha ao sincronizar pagamento; alteração revertida. '+(error.message||''))}
+}
 function togglePaymentHistory(id){const student=students.find(item=>item.id===id);const box=$('#history-'+CSS.escape(id));if(!student||!box)return;box.classList.toggle('hidden');if(box.classList.contains('hidden'))return;const months=monthsFor(student).reverse();box.innerHTML='<div class="info-title" style="margin-top:14px">Histórico de pagamentos</div>'+(months.length?months.map(key=>{const paid=(student.pagamentos||{})[key];return `<div class="payment-row ${paid?'paid':''}"><div><strong>${escapeHTML(monthName(key))}</strong><small>${paid?'Pago em '+escapeHTML(paid):'Em aberto'}</small></div>${paid?`<button class="btn btn-red btn-sm" data-action="undo-payment" data-id="${escapeHTML(id)}" data-month="${key}">Desfazer</button>`:''}</div>`}).join(''):'<small>Não há meses no histórico.</small>')}
-function undoPayment(id,month){const student=students.find(item=>item.id===id);if(!student||!student.pagamentos)return;delete student.pagamentos[month];if(saveStudents()){renderAll();notify('Registro de pagamento desfeito.')}}
+async function undoPayment(id,month){
+ const student=students.find(item=>item.id===id);if(!student||!student.pagamentos)return;
+ const previous={...student.pagamentos};delete student.pagamentos[month];
+ if(!saveStudents())return;
+ try{await syncStudentsToCloud();renderAll();notify('Pagamento atualizado no Supabase.')}
+ catch(error){student.pagamentos=previous;saveStudents();renderAll();notify('Falha ao sincronizar; alteração revertida. '+(error.message||''))}
+}
 
 /* IMPORTAÇÃO E CONFERÊNCIA DE COMPROVANTES */
 function fillReceiptStudents(){const select=$('#receiptStudent');const previous=select.value;select.innerHTML='<option value="">Selecione o aluno...</option>'+students.slice().sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR')).map(s=>`<option value="${escapeHTML(s.id)}">${escapeHTML(s.nome||'Aluno sem nome')} · ${escapeHTML(s.resp_nome||'Responsável não informado')}</option>`).join('');if(students.some(s=>s.id===previous))select.value=previous}
@@ -676,8 +690,35 @@ function validPhoto(value){return typeof value==='string'&&value.startsWith('dat
 function updatePhotoPreview(){const photo=validPhoto(currentPhoto);$('#photoPreview').innerHTML=photo?`<img src="${photo}" alt="Foto do aluno">`:'📷'}
 function openStudentModal(id=null){editingId=id;currentPhoto='';const form=$('#studentForm');form.reset();$('#modalTitle').textContent=id?'Editar cadastro do aluno':'Cadastro do aluno';const student=id?students.find(item=>item.id===id):null;if(student){Object.entries(student).forEach(([key,value])=>{const field=form.elements.namedItem(key);if(field&&typeof value!=='object')field.value=value??''});currentPhoto=validPhoto(student.foto)}else{const standard=Number(localStorage.getItem(STORAGE.value)||0);if(standard)form.elements.namedItem('valor_mensalidade').value=standard.toFixed(2)}updatePhotoPreview();$('#studentModal').classList.add('active');document.body.style.overflow='hidden';setTimeout(()=>form.elements.namedItem('nome').focus(),80)}
 function closeStudentModal(){$('#studentModal').classList.remove('active');document.body.style.overflow='';editingId=null;currentPhoto=''}
-function saveStudent(event){event.preventDefault();const form=event.currentTarget;const formData=new FormData(form);const data={};formData.forEach((value,key)=>{data[key]=String(value).trim()});data.id=editingId||makeId();data.foto=currentPhoto;const old=editingId?students.find(item=>item.id===editingId):null;data.pagamentos=old?.pagamentos||{};if(editingId){const index=students.findIndex(item=>item.id===editingId);if(index>=0)students[index]={...students[index],...data}}else{students.push(data)}if(saveStudents()){closeStudentModal();renderAll();showView('alunos');notify(editingId?'Cadastro atualizado!':'Aluno cadastrado com sucesso!')}}
-function deleteStudent(id){const student=students.find(item=>item.id===id);if(!student)return;if(!confirm(`Excluir o cadastro de ${student.nome||'este aluno'}? Esta ação não pode ser desfeita.`))return;students=students.filter(item=>item.id!==id);if(saveStudents()){renderAll();notify('Cadastro excluído.')}}
+async function saveStudent(event){
+ event.preventDefault();
+ const form=event.currentTarget, formData=new FormData(form), data={};
+ formData.forEach((value,key)=>{data[key]=String(value).trim()});
+ data.id=editingId||makeId();data.foto=currentPhoto;
+ const previous=students.map(item=>({...item,pagamentos:{...(item.pagamentos||{})}}));
+ const old=editingId?students.find(item=>item.id===editingId):null;
+ data.pagamentos=old?.pagamentos||{};
+ if(editingId){const index=students.findIndex(item=>item.id===editingId);if(index>=0)students[index]={...students[index],...data}}
+ else students.push(data);
+ if(!saveStudents())return;
+ try{
+   await syncStudentsToCloud();
+   closeStudentModal();renderAll();showView('alunos');
+   notify(editingId?'Cadastro atualizado e sincronizado!':'Aluno cadastrado e sincronizado!');
+ }catch(error){
+   students=previous;saveStudents();renderAll();
+   notify('Não foi possível salvar no Supabase. A alteração foi revertida. '+(error.message||''));
+ }
+}
+async function deleteStudent(id){
+ const student=students.find(item=>item.id===id);if(!student)return;
+ if(!confirm(`Excluir o cadastro de ${student.nome||'este aluno'}? Esta ação não pode ser desfeita.`))return;
+ const previous=students;
+ students=students.filter(item=>item.id!==id);
+ if(!saveStudents()){students=previous;return}
+ try{await syncStudentsToCloud();renderAll();notify('Aluno excluído do Supabase e deste aparelho.')}
+ catch(error){students=previous;saveStudents();renderAll();notify('Falha ao excluir no Supabase. Cadastro restaurado. '+(error.message||''))}
+}
 function handlePhoto(file){if(!file)return;if(!file.type.startsWith('image/')){notify('Selecione um arquivo de imagem.');return}if(file.size>10*1024*1024){notify('A imagem deve ter até 10 MB.');return}const reader=new FileReader();reader.onload=()=>{const image=new Image();image.onload=()=>{const max=650;const scale=Math.min(1,max/Math.max(image.width,image.height));const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);currentPhoto=canvas.toDataURL('image/jpeg',.78);updatePhotoPreview()};image.onerror=()=>notify('Não foi possível abrir a imagem.');image.src=reader.result};reader.readAsDataURL(file)}
 
 /* IMPRESSÃO DA FICHA */
@@ -721,7 +762,25 @@ function setPreStatus(message){const el=$('#preConnectionStatus');if(el)el.textC
 function ensureSupabaseLibrary(){return new Promise((resolve,reject)=>{if(window.supabase?.createClient)return resolve();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=()=>window.supabase?.createClient?resolve():reject(new Error('Biblioteca Supabase indisponível'));s.onerror=()=>reject(new Error('Não foi possível carregar a biblioteca Supabase.'));document.head.appendChild(s)})}
 async function getPreClient(){const cfg=getPreCfg();if(!cfg.url||!cfg.key||cfg.url.startsWith('COLE_AQUI'))throw new Error('O responsável técnico precisa configurar a URL e a chave pública do Supabase no HTML publicado.');await ensureSupabaseLibrary();if(!preSupabase)preSupabase=window.supabase.createClient(cfg.url,cfg.key);return preSupabase}
 function savePreConfig(){const url=$('#preSupabaseUrl').value.trim().replace(/\/$/,'');const key=$('#preSupabaseKey').value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key){notify('Informe uma URL válida e a chave pública do Supabase.');return}localStorage.setItem(PRE_CFG,JSON.stringify({url,key}));preSupabase=null;setPreStatus('Configuração salva neste navegador. Nunca use a chave service_role.');notify('Conexão configurada.')}
-async function syncStudentsFromCloud(){const c=await getPreClient();const {data:{session}}=await c.auth.getSession();if(!session)throw new Error('Entre como administradora para sincronizar.');const {data,error}=await c.from('app_data').select('payload').eq('user_id',session.user.id).maybeSingle();if(error)throw error;const remote=data?.payload?.alunos;if(Array.isArray(remote)){const merged=new Map();remote.forEach(item=>{if(item?.id)merged.set(item.id,item)});students.forEach(item=>{if(item?.id&&!merged.has(item.id))merged.set(item.id,item)});students=[...merged.values()];saveStudents();await syncStudentsToCloud();renderAll();notify('Alunos sincronizados com o Supabase.')}else{await syncStudentsToCloud();notify('Cadastro local enviado ao Supabase pela primeira vez.')}} 
+async function syncStudentsFromCloud(){
+ const c=await getPreClient();
+ const {data:{session}}=await c.auth.getSession();
+ if(!session)throw new Error('Entre como administradora para sincronizar.');
+ const {data,error}=await c.from('app_data').select('payload').eq('user_id',session.user.id).maybeSingle();
+ if(error)throw error;
+ const remote=data?.payload?.alunos;
+ if(Array.isArray(remote)){
+   // Supabase é a fonte oficial: não mesclar com cache local, pois isso ressuscita exclusões.
+   students=remote;
+   saveStudents();
+   renderAll();
+   notify('Alunos carregados do Supabase.');
+ }else{
+   // Primeira sincronização: só envia os dados locais se ainda não existir registro remoto.
+   await syncStudentsToCloud();
+   notify('Primeira sincronização concluída.');
+ }
+}
 async function syncStudentsToCloud(){const c=await getPreClient();const {data:{session}}=await c.auth.getSession();if(!session)throw new Error('Entre como administradora para sincronizar.');const {data,error:readError}=await c.from('app_data').select('payload').eq('user_id',session.user.id).maybeSingle();if(readError)throw readError;const payload={...(data?.payload||{}),alunos:students};const {error}=await c.from('app_data').upsert({user_id:session.user.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error}
 async function loginPreAdmin(){const c=await getPreClient();const {data:{session}}=await c.auth.getSession();if(!session||session.user?.email?.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){notify('Entre pelo acesso principal do TIA PAULY.');return}preAdminSession=session;$('#preAdminStatus').textContent='Administradora autenticada: '+session.user.email;setPreStatus('Conectado ao Supabase com sessão autenticada.');await loadPreRegistrations();}
 async function logoutPreAdmin(){await lockApp();$('#preAdminStatus').textContent='Entre com a conta administradora para consultar as fichas.';$('#preRegistrationList').innerHTML='<div class="empty"><strong>Sessão encerrada</strong></div>';notify('Sessão encerrada.')}
